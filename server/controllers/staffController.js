@@ -4,6 +4,8 @@ import EntryLog from "../models/EntryLog.js";
 import Event from "../models/Event.js";
 import FeatureToggle from "../models/FeatureToggle.js";
 
+const CANCELLATION_STATUSES = new Set(["cancelled", "refunded"]);
+
 // Scan ticket by QR code or Booking ID
 export const scanTicket = async (req, res) => {
   try {
@@ -36,10 +38,10 @@ export const scanTicket = async (req, res) => {
       // Continue if feature check fails to avoid blocking legitimate scans
     }
 
-    // Check if cancelled
-    if (booking.status === "cancelled") {
+    // Block cancelled/refunded bookings from entry scanning
+    if (CANCELLATION_STATUSES.has(String(booking.status).toLowerCase())) {
       return res.status(400).json({
-        message: "Booking is cancelled",
+        message: "Booking is cancelled/refunded",
         ticketStatus: "cancelled",
       });
     }
@@ -302,6 +304,13 @@ export const requestManualEntry = async (req, res) => {
     const booking = await Booking.findOne({ bookingId });
     if (!booking) {
       return res.status(404).json({ message: "Booking not found" });
+    }
+
+    if (CANCELLATION_STATUSES.has(String(booking.status).toLowerCase())) {
+      return res.status(400).json({
+        message: "Booking is cancelled/refunded — manual entry not allowed",
+        ticketStatus: "cancelled",
+      });
     }
 
     // Check if scanner app feature is enabled for this event

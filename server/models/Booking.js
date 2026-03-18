@@ -53,7 +53,22 @@ const bookingSchema = new mongoose.Schema(
     ],
     status: {
       type: String,
+      enum: ["pending", "confirmed", "cancelled", "refunded"],
       default: "confirmed",
+    },
+    cancelledAt: {
+      type: Date,
+      default: null,
+    },
+    cancelledBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+    cancelReason: {
+      type: String,
+      default: "",
+      trim: true,
     },
     scans: [
       {

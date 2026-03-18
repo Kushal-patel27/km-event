@@ -1,11 +1,12 @@
 import express from "express";
 import { protect } from "../middleware/authMiddleware.js";
-import { createBooking, getMyBookings, getEventBookingsForOrganizer, getAllBookings, deleteBooking, getBookedSeats, downloadTicketPDF, downloadTicketPDFPublic, getAdminAllBookings, searchBookingByBookingId, searchBookingsByUser, searchBookingByTicketId } from "../controllers/bookingController.js";
+import { createBooking, getMyBookings, cancelMyBooking, getEventBookingsForOrganizer, getAllBookings, deleteBooking, getBookedSeats, downloadTicketPDF, downloadTicketPDFPublic, getAdminAllBookings, searchBookingByBookingId, searchBookingsByUser, searchBookingByTicketId } from "../controllers/bookingController.js";
 
 const router = express.Router();
 
 router.post("/", protect, createBooking);
 router.get("/my", protect, getMyBookings);
+router.post("/:bookingId/cancel", protect, cancelMyBooking);
 router.get(
   "/event/:eventId",
   protect,

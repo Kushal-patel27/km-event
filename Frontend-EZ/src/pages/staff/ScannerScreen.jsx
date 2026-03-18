@@ -60,9 +60,13 @@ export default function ScannerScreen() {
       // Refresh stats
       fetchGateStats()
     } catch (err) {
+      const message = String(err.response?.data?.message || 'Scan failed')
+      const lowerMessage = message.toLowerCase()
       setScanResult({
         success: false,
-        error: err.response?.data?.message || 'Scan failed',
+        error: lowerMessage.includes('cancelled') || lowerMessage.includes('refunded')
+          ? 'Entry denied: this ticket was cancelled by user.'
+          : message,
       })
       setScanInput('')
     }

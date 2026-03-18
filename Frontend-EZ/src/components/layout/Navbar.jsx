@@ -136,7 +136,7 @@ export default function Navbar(){
             {/* Logo */}
             <div className="flex-shrink-0">
               <Link to="/" className="h-full flex items-center hover:opacity-90 transition-opacity">
-                <Logo dark={isDarkMode} key={`navbar-logo-${isDarkMode}`} size="4xl" />
+                <Logo dark={isHomePage ? true : isDarkMode} key={`navbar-logo-${isHomePage ? 'home' : isDarkMode}`} size="4xl" />
               </Link>
             </div>
 

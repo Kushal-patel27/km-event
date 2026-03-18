@@ -26,6 +26,7 @@ import {
   eventAdminSearchBookingByBookingId,
   eventAdminSearchBookingsByUser,
   eventAdminSearchBookingByTicketId,
+  eventAdminUpdateBookingStatus,
 } from "../controllers/bookingController.js";
 
 const router = express.Router();
@@ -76,5 +77,6 @@ router.post("/events/:eventId/subscription", requireEventAccess, updateSubscript
 router.get("/bookings/search-booking", eventAdminSearchBookingByBookingId);
 router.get("/bookings/search-ticket", eventAdminSearchBookingByTicketId);
 router.get("/bookings/search-user", eventAdminSearchBookingsByUser);
+router.put("/bookings/:bookingId/status", eventAdminUpdateBookingStatus);
 
 export default router;

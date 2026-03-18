@@ -244,12 +244,15 @@ export default function StaffScanner() {
     } catch (err) {
       // Check if it's a duplicate scan error
       const isDuplicate = err.response?.status === 400 && err.response?.data?.duplicate;
-      const isCancelled = err.response?.data?.cancelled;
+      const rawMessage = String(err.response?.data?.message || '').toLowerCase();
+      const isCancelled = err.response?.data?.cancelled || rawMessage.includes('cancelled') || rawMessage.includes('refunded');
       
       const result = {
         success: false,
         status: isDuplicate ? 'duplicate' : isCancelled ? 'cancelled' : 'invalid',
-        message: err.response?.data?.message || 'Scan failed - ticket not found',
+        message: isCancelled
+          ? 'Entry denied: this ticket was cancelled by user.'
+          : (err.response?.data?.message || 'Scan failed - ticket not found'),
         attendee: isDuplicate ? {
           name: err.response?.data?.booking?.user?.name || 'Unknown',
           email: err.response?.data?.booking?.user?.email || '',

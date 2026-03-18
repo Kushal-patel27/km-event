@@ -1,8 +1,8 @@
 import React, { useMemo, useState, useEffect } from 'react'
 
-export default function Logo({ className = '', dark = false, size = '5xl' }) {
-  const lightSrc = '/assets/km-logo.png'
-  const darkSrc = '/assets/km-logo.png'
+export default function Logo({ className = '', dark = false, size = 'xl' }) {
+  const lightSrc = '/assets/logo2.png'
+  const darkSrc = '/assets/logo.png'
 
   const correctSrc = dark ? darkSrc : lightSrc
   const [src, setSrc] = useState(correctSrc)
@@ -18,21 +18,21 @@ export default function Logo({ className = '', dark = false, size = '5xl' }) {
   const imgClass = useMemo(() => {
     switch (size) {
       case 'sm':
-        return 'h-8 w-8 md:h-9 md:w-9'
+        return 'h-7 md:h-8 w-auto max-w-[96px]'
       case 'lg':
-        return 'h-14 w-14 md:h-16 md:w-16'
+        return 'h-9 md:h-10 w-auto max-w-[128px]'
       case 'xl':
-        return 'h-16 w-16 md:h-20 md:w-20'
+        return 'h-10 md:h-12 w-auto max-w-[150px]'
       case '2xl':
-        return 'h-20 w-20 md:h-24 md:w-24'
+        return 'h-12 md:h-14 w-auto max-w-[180px]'
       case '3xl':
-        return 'h-24 w-24 md:h-28 md:w-28'
+        return 'h-14 md:h-16 w-auto max-w-[220px]'
       case '4xl':
-        return 'h-28 w-28 md:h-32 md:w-32'
+        return 'h-12 md:h-14 w-auto max-w-[180px]'
       case '5xl':
-        return 'h-32 w-32 md:h-40 md:w-40'
+        return 'h-16 md:h-20 w-auto max-w-[240px]'
       default:
-        return 'h-10 w-10 md:h-12 md:w-12'
+        return 'h-9 md:h-10 w-auto max-w-[128px]'
     }
   }, [size])
 
@@ -51,7 +51,7 @@ export default function Logo({ className = '', dark = false, size = '5xl' }) {
         key={`${correctSrc}-img`}
         src={src}
         alt="K&M Events"
-        className={`${imgClass} object-contain block`}
+        className={`${imgClass} object-contain block shrink-0`}
         draggable="false"
         loading="eager"
         decoding="async"

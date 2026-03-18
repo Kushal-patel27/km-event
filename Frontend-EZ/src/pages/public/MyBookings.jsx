@@ -14,6 +14,7 @@ export default function MyBookings() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [activeEventId, setActiveEventId] = useState(null)
+  const [cancelingBookingId, setCancelingBookingId] = useState(null)
   const ticketRefs = useRef({})
 
   const navigate = useNavigate()
@@ -57,6 +58,39 @@ export default function MyBookings() {
     } catch (err) {
       console.error('Download failed:', err);
       alert('Failed to download ticket. Please try again.');
+    }
+  }
+
+  const cancelBooking = async (booking) => {
+    const bookingStatus = String(booking?.status || '').toLowerCase()
+    if (bookingStatus === 'cancelled' || bookingStatus === 'refunded') {
+      alert('This booking is already cancelled/refunded.')
+      return
+    }
+
+    if ((booking.scans || []).length > 0) {
+      alert('Cannot cancel booking after ticket usage.')
+      return
+    }
+
+    const confirmed = window.confirm('Cancel this booking? Cancelled bookings cannot be used for event entry.')
+    if (!confirmed) return
+
+    try {
+      setCancelingBookingId(booking._id)
+      const res = await API.post(`/bookings/${booking._id}/cancel`, {
+        reason: 'Cancelled by user',
+      })
+
+      const updated = res?.data?.booking
+      if (updated?._id) {
+        setBookings((prev) => prev.map((b) => (b._id === updated._id ? updated : b)))
+      }
+    } catch (err) {
+      const message = err?.response?.data?.message || 'Failed to cancel booking'
+      alert(message)
+    } finally {
+      setCancelingBookingId(null)
     }
   }
 
@@ -425,6 +459,10 @@ export default function MyBookings() {
                   <div className={`border-t p-3 sm:p-4 space-y-3 ${isDarkMode ? 'bg-[#0f1320] border-white/10' : 'bg-gradient-to-br from-gray-50 to-indigo-50'}`}>
                     <h4 className={`text-sm sm:text-base font-bold mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Booking Details</h4>
                     {bookings.map(booking => {
+                      const bookingStatus = String(booking.status || '').toLowerCase()
+                      const isCancelledOrRefunded = bookingStatus === 'cancelled' || bookingStatus === 'refunded'
+                      const canCancel = !isCancelledOrRefunded && (booking.scans || []).length === 0 && !isPast
+
                       const ticketBooking = {
                         ...booking,
                         event,
@@ -456,7 +494,15 @@ export default function MyBookings() {
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
                                 <span className={`${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>Status:</span>
-                                <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full uppercase ${isDarkMode ? 'bg-green-500/20 text-green-200' : 'bg-green-100 text-green-700'}`}>{booking.status}</span>
+                                <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full uppercase ${
+                                  bookingStatus === 'cancelled'
+                                    ? (isDarkMode ? 'bg-red-500/20 text-red-200' : 'bg-red-100 text-red-700')
+                                    : bookingStatus === 'refunded'
+                                    ? (isDarkMode ? 'bg-orange-500/20 text-orange-200' : 'bg-orange-100 text-orange-700')
+                                    : bookingStatus === 'pending'
+                                    ? (isDarkMode ? 'bg-yellow-500/20 text-yellow-200' : 'bg-yellow-100 text-yellow-700')
+                                    : (isDarkMode ? 'bg-green-500/20 text-green-200' : 'bg-green-100 text-green-700')
+                                }`}>{booking.status}</span>
                               </div>
                               <div className="flex items-center gap-1.5">
                                 <svg className={`w-3.5 h-3.5 flex-shrink-0 ${isDarkMode ? 'text-green-400' : 'text-green-600'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -477,20 +523,40 @@ export default function MyBookings() {
                               )}
                             </div>
                             
-                            {/* Download Button */}
-                            <button
-                              onClick={() => downloadTicket(booking._id)}
-                              className={`w-full sm:w-auto min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-all active:scale-95 ${
-                                isDarkMode 
-                                  ? 'bg-red-600 hover:bg-red-700 text-white' 
-                                  : 'bg-indigo-600 hover:bg-indigo-700 text-white'
-                              }`}
-                            >
-                              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-                              </svg>
-                              Download PDF{booking.quantity > 1 ? 's' : ''}
-                            </button>
+                            <div className="w-full sm:w-auto flex gap-2">
+                              {canCancel && (
+                                <button
+                                  onClick={() => cancelBooking(booking)}
+                                  disabled={cancelingBookingId === booking._id}
+                                  className={`flex-1 sm:flex-none min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-all active:scale-95 ${
+                                    cancelingBookingId === booking._id
+                                      ? 'opacity-60 cursor-not-allowed bg-red-500 text-white'
+                                      : (isDarkMode ? 'bg-red-700 hover:bg-red-800 text-white' : 'bg-red-600 hover:bg-red-700 text-white')
+                                  }`}
+                                >
+                                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+                                  </svg>
+                                  {cancelingBookingId === booking._id ? 'Cancelling...' : 'Cancel Booking'}
+                                </button>
+                              )}
+
+                              {!isCancelledOrRefunded && (
+                                <button
+                                  onClick={() => downloadTicket(booking._id)}
+                                  className={`flex-1 sm:flex-none min-h-[44px] flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold transition-all active:scale-95 ${
+                                    isDarkMode
+                                      ? 'bg-red-600 hover:bg-red-700 text-white'
+                                      : 'bg-indigo-600 hover:bg-indigo-700 text-white'
+                                  }`}
+                                >
+                                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                                  </svg>
+                                  Download PDF{booking.quantity > 1 ? 's' : ''}
+                                </button>
+                              )}
+                            </div>
                           </div>
 
                           <div ref={el => ticketRefs.current[booking._id] = el}>

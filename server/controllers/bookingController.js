@@ -1,6 +1,7 @@
 import Booking from "../models/Booking.js";
 import Event from "../models/Event.js";
 import User from "../models/User.js";
+import mongoose from "mongoose";
 import crypto from "crypto";
 import generateQR, { generateBookingQRCode } from "../utils/generateQR.js";
 import { ADMIN_ROLE_SET } from "../models/User.js";
@@ -14,6 +15,147 @@ import OrganizerSubscription from "../models/OrganizerSubscription.js";
 import Commission from "../models/Commission.js";
 import Coupon from "../models/Coupon.js";
 import generateUniqueBookingId from "../utils/generateBookingId.js";
+
+const CANCELLATION_STATUSES = new Set(["cancelled", "refunded"]);
+
+async function restoreTicketsAndNotifyWaitlist(booking) {
+  if (!booking?.event) return;
+
+  const eventId = booking.event?._id || booking.event;
+  const event = await Event.findById(eventId);
+  if (!event) return;
+
+  const quantity = Number(booking.quantity) || 0;
+  if (quantity <= 0) return;
+
+  if (Array.isArray(event.ticketTypes) && event.ticketTypes.length > 0 && booking.ticketType?.name) {
+    const ticketType = event.ticketTypes.find((t) => t.name === booking.ticketType.name);
+    if (ticketType) {
+      ticketType.available = (ticketType.available ?? 0) + quantity;
+    }
+
+    const aggregatedAvailable = event.ticketTypes.reduce((sum, t) => sum + (t?.available ?? 0), 0);
+    const aggregatedTotal = event.ticketTypes.reduce((sum, t) => sum + (t?.quantity ?? 0), 0);
+    event.availableTickets = Math.max(0, aggregatedAvailable);
+    event.totalTickets = Math.max(0, aggregatedTotal);
+  } else if (typeof event.availableTickets === "number") {
+    event.availableTickets = Math.max(0, event.availableTickets + quantity);
+  }
+
+  await event.save();
+
+  try {
+    const ticketTypeName = booking.ticketType?.name || "General";
+    await notifyNextInLine(event._id, ticketTypeName, quantity);
+  } catch (waitlistError) {
+    console.error("Error notifying waitlist:", waitlistError);
+  }
+}
+
+async function reduceTicketsForReactivation(booking) {
+  if (!booking?.event) {
+    return { ok: false, message: "Event not found" };
+  }
+
+  const eventId = booking.event?._id || booking.event;
+  const event = await Event.findById(eventId);
+  if (!event) {
+    return { ok: false, message: "Event not found" };
+  }
+
+  const quantity = Number(booking.quantity) || 0;
+  if (quantity <= 0) {
+    return { ok: true };
+  }
+
+  if (Array.isArray(event.ticketTypes) && event.ticketTypes.length > 0 && booking.ticketType?.name) {
+    const ticketType = event.ticketTypes.find((t) => t.name === booking.ticketType.name);
+    if (ticketType) {
+      if ((ticketType.available ?? 0) < quantity) {
+        return {
+          ok: false,
+          message: `Not enough tickets available. Only ${ticketType.available ?? 0} ${ticketType.name} tickets remaining.`
+        };
+      }
+      ticketType.available = Math.max(0, (ticketType.available ?? 0) - quantity);
+    }
+
+    const aggregatedAvailable = event.ticketTypes.reduce((sum, t) => sum + (t?.available ?? 0), 0);
+    const aggregatedTotal = event.ticketTypes.reduce((sum, t) => sum + (t?.quantity ?? 0), 0);
+    event.availableTickets = Math.max(0, aggregatedAvailable);
+    event.totalTickets = Math.max(0, aggregatedTotal);
+  } else if (typeof event.availableTickets === "number") {
+    if (event.availableTickets < quantity) {
+      return {
+        ok: false,
+        message: `Not enough tickets available. Only ${event.availableTickets} tickets remaining.`
+      };
+    }
+    event.availableTickets = Math.max(0, event.availableTickets - quantity);
+  }
+
+  await event.save();
+  return { ok: true };
+}
+
+async function updateCommissionForStatusTransition({ booking, status, previousStatus }) {
+  const wasActive = !CANCELLATION_STATUSES.has(previousStatus);
+  const isNowActive = !CANCELLATION_STATUSES.has(status);
+
+  if (!wasActive && isNowActive) {
+    let commission = await Commission.findOne({ booking: booking._id });
+    if (commission) {
+      commission.status = "pending";
+      commission.updatedAt = new Date();
+      await commission.save();
+      return;
+    }
+
+    try {
+      const eventId = booking.event?._id || booking.event;
+      const event = await Event.findById(eventId);
+      if (!event) return;
+
+      const organizerSubscription = await OrganizerSubscription.findOne({ organizer: event.organizer });
+      const defaultCommissionPercentage = 30;
+      const commissionPercentage = organizerSubscription?.currentCommissionPercentage ?? defaultCommissionPercentage;
+
+      const quantity = Number(booking.quantity) || 1;
+      const ticketPrice = booking.ticketType?.price || (booking.totalAmount / quantity);
+      const subtotal = booking.totalAmount;
+      const commissionAmount = (subtotal * commissionPercentage) / 100;
+      const organizerAmount = subtotal - commissionAmount;
+
+      commission = new Commission({
+        booking: booking._id,
+        event: eventId,
+        organizer: event.organizer,
+        ticketPrice,
+        quantity,
+        subtotal,
+        commissionPercentage,
+        commissionAmount,
+        organizerAmount,
+        platformAmount: commissionAmount,
+        status: "pending",
+      });
+      await commission.save();
+    } catch (commissionError) {
+      console.error("[BOOKING] Error restoring commission:", commissionError.message);
+    }
+    return;
+  }
+
+  if (wasActive && !isNowActive) {
+    const commission = await Commission.findOne({ booking: booking._id });
+    if (commission && commission.status === "pending") {
+      commission.status = "processed";
+      commission.notes = `Booking ${status} - Commission voided`;
+      commission.updatedAt = new Date();
+      await commission.save();
+    }
+  }
+}
 
 function getTicketLinkSecret() {
   return process.env.BOOKING_TICKET_LINK_SECRET || process.env.JWT_SECRET || "km_event_ticket_secret";
@@ -563,6 +705,136 @@ export const getMyBookings = async (req, res) => {
     res.json(bookings);
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+};
+
+export const cancelMyBooking = async (req, res) => {
+  try {
+    const { bookingId } = req.params;
+    const { reason } = req.body || {};
+
+    if (!mongoose.Types.ObjectId.isValid(bookingId)) {
+      return res.status(400).json({ message: "Invalid booking ID" });
+    }
+
+    const booking = await Booking.findOne({
+      _id: bookingId,
+      user: req.user._id,
+    }).populate("event", "_id title date");
+
+    if (!booking) {
+      return res.status(404).json({ message: "Booking not found" });
+    }
+
+    if (CANCELLATION_STATUSES.has(booking.status)) {
+      return res.status(400).json({ message: "Booking is already cancelled/refunded" });
+    }
+
+    if ((booking.scans || []).length > 0) {
+      return res.status(400).json({ message: "Cannot cancel booking after ticket usage" });
+    }
+
+    const eventDate = booking.event?.date ? new Date(booking.event.date) : null;
+    if (eventDate && Number.isFinite(eventDate.getTime()) && eventDate <= new Date()) {
+      return res.status(400).json({ message: "Cannot cancel booking after event start time" });
+    }
+
+    const previousStatus = booking.status;
+
+    booking.status = "cancelled";
+    booking.cancelledAt = new Date();
+    booking.cancelledBy = req.user._id;
+    booking.cancelReason = typeof reason === "string" ? reason.trim() : "Cancelled by user";
+    await booking.save();
+
+    await restoreTicketsAndNotifyWaitlist(booking);
+    await updateCommissionForStatusTransition({
+      booking,
+      previousStatus,
+      status: booking.status,
+    });
+
+    const updatedBooking = await Booking.findById(booking._id)
+      .populate("event", "title location date image category price totalTickets availableTickets ticketTypes");
+
+    return res.json({
+      message: "Booking cancelled successfully",
+      booking: updatedBooking,
+      ticketsRestored: true,
+    });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
+};
+
+export const eventAdminUpdateBookingStatus = async (req, res) => {
+  try {
+    const { bookingId } = req.params;
+    const { status } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(bookingId)) {
+      return res.status(400).json({ message: "Invalid booking ID" });
+    }
+
+    if (!["pending", "confirmed", "cancelled", "refunded"].includes(status)) {
+      return res.status(400).json({ message: "Invalid status" });
+    }
+
+    const eventScopeFilter = await getEventScopeFilterForUser(req.user);
+    const booking = await Booking.findOne({
+      _id: bookingId,
+      ...eventScopeFilter,
+    }).populate("event");
+
+    if (!booking) {
+      return res.status(404).json({ message: "Booking not found or does not belong to your events" });
+    }
+
+    const previousStatus = booking.status;
+    const wasActive = !CANCELLATION_STATUSES.has(previousStatus);
+    const isNowActive = !CANCELLATION_STATUSES.has(status);
+
+    if (previousStatus !== status) {
+      if (wasActive && !isNowActive) {
+        await restoreTicketsAndNotifyWaitlist(booking);
+      } else if (!wasActive && isNowActive) {
+        const reductionResult = await reduceTicketsForReactivation(booking);
+        if (!reductionResult.ok) {
+          return res.status(400).json({ message: reductionResult.message });
+        }
+      }
+
+      await updateCommissionForStatusTransition({ booking, previousStatus, status });
+    }
+
+    const updatePayload = {
+      status,
+      updatedAt: new Date(),
+    };
+
+    if (status === "cancelled") {
+      updatePayload.cancelledAt = new Date();
+      updatePayload.cancelledBy = req.user._id;
+      updatePayload.cancelReason = "Cancelled by organizer/event admin";
+    } else if (status === "confirmed" || status === "pending") {
+      updatePayload.cancelledAt = null;
+      updatePayload.cancelledBy = null;
+      updatePayload.cancelReason = "";
+    }
+
+    const updatedBooking = await Booking.findByIdAndUpdate(
+      bookingId,
+      updatePayload,
+      { new: true }
+    ).populate("event");
+
+    return res.json({
+      message: "Booking status updated successfully",
+      booking: updatedBooking,
+      ticketsAdjusted: previousStatus !== status && wasActive !== isNowActive,
+    });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
   }
 };
 

@@ -341,13 +341,18 @@ export default function HighPerformanceScannerScreen() {
         displayMessage = 'No booking found for this QR code';
       } else if (status === 400) {
         // Extract specific error message from 400 response
-        const errorMsg = errorData?.error || '';
+        const errorMsg = `${errorData?.error || ''} ${errorData?.message || ''}`.toLowerCase();
         if (errorMsg.includes('duplicate')) {
           errorType = 'duplicate';
           displayError = 'Duplicate Scan';
         } else if (errorMsg.includes('cancelled')) {
           errorType = 'cancelled';
           displayError = 'Booking Cancelled';
+          displayMessage = 'Entry denied: this ticket was cancelled by user.';
+        } else if (errorMsg.includes('refunded')) {
+          errorType = 'cancelled';
+          displayError = 'Booking Cancelled';
+          displayMessage = 'Entry denied: this ticket was cancelled by user.';
         } else if (errorMsg.includes('wrong') || errorMsg.includes('Wrong')) {
           errorType = 'wrong_event';
           displayError = 'Wrong Event';
@@ -439,9 +444,14 @@ export default function HighPerformanceScannerScreen() {
       playSound('success');
       
     } catch (err) {
+      const lowerMessage = String(err.response?.data?.message || '').toLowerCase();
+      const cancelledByUserMessage = lowerMessage.includes('cancelled') || lowerMessage.includes('refunded')
+        ? 'Entry denied: this ticket was cancelled by user.'
+        : null;
+
       setScanResult({
         success: false,
-        error: err.response?.data?.message || 'Manual entry failed',
+        error: cancelledByUserMessage || err.response?.data?.message || 'Manual entry failed',
         manual: true
       });
       

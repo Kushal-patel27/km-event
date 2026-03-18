@@ -21,6 +21,8 @@ import {
   hashData
 } from '../utils/qrSecurity.js';
 
+const CANCELLATION_STATUSES = new Set(['cancelled', 'refunded']);
+
 /**
  * High-Performance QR Scanner Controller
  * Optimized for 10,000-20,000 attendees with concurrent scanning
@@ -252,12 +254,12 @@ export const validateAndScanQR = async (req, res) => {
     }
     
     // Step 6: Validate booking status
-    if (booking.status === 'cancelled') {
+    if (CANCELLATION_STATUSES.has(String(booking.status).toLowerCase())) {
       await session.abortTransaction();
       return res.status(400).json({
         success: false,
-        error: 'Booking cancelled',
-        message: 'This booking has been cancelled',
+        error: 'Booking cancelled/refunded',
+        message: 'This booking has been cancelled or refunded',
         validationTime: Date.now() - startTime,
         cacheHit
       });

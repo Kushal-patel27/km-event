@@ -214,13 +214,13 @@ export const sendPasswordResetOtpEmail = async ({ recipientEmail, recipientName,
 };
 
 function getLogoResource() {
-  const logoPath = path.join(__dirname, "..", "..", "Frontend-EZ", "public", "assets", "km-logo.png");
+  const logoPath = path.join(__dirname, "..", "..", "Frontend-EZ", "public", "assets", "logo.png");
   if (fs.existsSync(logoPath)) {
     const buffer = fs.readFileSync(logoPath);
     return {
       src: "cid:km-logo",
       attachment: {
-        filename: "km-logo.png",
+        filename: "logo.png",
         content: buffer,
         cid: "km-logo"
       }
