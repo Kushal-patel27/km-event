@@ -5,6 +5,7 @@ export default function CouponDiscount({
   eventId, 
   subtotal,
   isDarkMode,
+  disabled = false,
   onCouponApplied,
   onCouponRemoved 
 }) {
@@ -110,11 +111,12 @@ export default function CouponDiscount({
               <button
                 type="button"
                 onClick={handleRemoveCoupon}
+                disabled={disabled}
                 className={`self-start text-xs sm:text-sm font-medium px-3 py-1.5 rounded transition ${
                   isDarkMode
                     ? 'hover:bg-green-800 text-green-300 border border-green-700'
                     : 'hover:bg-green-200 text-green-700 border border-green-300'
-                }`}
+                } disabled:opacity-50 disabled:cursor-not-allowed`}
               >
                 Remove
               </button>
@@ -150,7 +152,7 @@ export default function CouponDiscount({
                   }
                 }}
                 placeholder="Enter coupon code"
-                disabled={loading}
+                disabled={loading || disabled}
                 className={`flex-1 px-3 py-2.5 sm:py-2 rounded-lg border text-sm transition ${
                   isDarkMode
                     ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400'
@@ -160,9 +162,9 @@ export default function CouponDiscount({
               <button
                 type="button"
                 onClick={handleValidateCoupon}
-                disabled={loading || !couponCode.trim()}
+                disabled={loading || disabled || !couponCode.trim()}
                 className={`w-full sm:w-auto px-5 py-2.5 sm:py-2 rounded-lg font-medium transition text-sm whitespace-nowrap ${
-                  loading || !couponCode.trim()
+                  loading || disabled || !couponCode.trim()
                     ? 'bg-gray-400 text-white cursor-not-allowed opacity-50'
                     : isDarkMode 
                       ? 'bg-red-600 text-white hover:bg-red-700'
@@ -199,6 +201,11 @@ export default function CouponDiscount({
           <p className={`text-xs mt-3 ${isDarkMode ? 'text-gray-400' : 'text-indigo-700'}`}>
             💡 Tip: Check your email or event page for available discount codes
           </p>
+          {disabled && (
+            <p className={`text-xs mt-2 ${isDarkMode ? 'text-amber-300' : 'text-amber-700'}`}>
+              Coupon changes are locked after continuing to payment.
+            </p>
+          )}
         </>
       )}
     </div>

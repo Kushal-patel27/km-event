@@ -162,13 +162,12 @@ export default function Booking(){
 
   // Calculate discount
   const hasTicketTypes = event?.ticketTypes && event.ticketTypes.length > 0
-  const backToEventUrl = event?.isPublic && event?.slug
-    ? `/event/${event.slug}`
-    : `/events/${event?.id || id}`
+  const backToEventUrl = `/events/${event?.id || id}`
   const currentPrice = selectedTicketType ? selectedTicketType.price : (event?.price || 0)
   const subTotal = currentPrice * quantity
   let discountAmount = 0
   let finalTotal = subTotal
+  const isBookingLocked = appliedCoupon !== null || showPayment
 
   // Apply promotional offer discount if valid
   if (offer) {
@@ -426,10 +425,10 @@ export default function Booking(){
 
         {/* 2️⃣ Main Card: User Info, Ticket, Quantity, Summary, Buttons */}
         <form onSubmit={handleSubmit} className={`w-full rounded-xl shadow-sm ${isDarkMode ? 'bg-black' : 'bg-white'} p-4 sm:p-8 flex flex-col gap-6 transition-all duration-300 animate-fadein border ${isDarkMode ? 'border-white/10' : 'border-gray-200'}`}> 
-          {appliedCoupon && (
+          {isBookingLocked && (
             <div className={`text-xs italic flex items-center gap-1 ${isDarkMode ? 'text-amber-400' : 'text-amber-600'}`}>
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>
-              Locked after coupon applied
+              {showPayment ? 'Booking details locked after continue to payment' : 'Locked after coupon applied'}
             </div>
           )}
           {/* 2️⃣ User Information Section */}
@@ -438,15 +437,15 @@ export default function Booking(){
             <div className="grid gap-4 sm:grid-cols-2">
               {/* Floating label input */}
               <div className="relative group">
-                <input required value={name} onChange={e=>setName(e.target.value)} id="name" disabled={appliedCoupon !== null} className={`peer w-full px-4 pt-6 pb-2 rounded-lg text-base font-medium transition-all duration-300 outline-none focus:ring-2 disabled:opacity-60 disabled:cursor-not-allowed ${isDarkMode ? 'bg-black border border-zinc-700 text-white placeholder-transparent focus:ring-red-500 focus:border-red-500' : 'bg-white border border-gray-300 text-gray-900 placeholder-transparent focus:ring-indigo-500 focus:border-indigo-500'} `} placeholder=" " autoComplete="off" />
+                <input required value={name} onChange={e=>setName(e.target.value)} id="name" disabled={isBookingLocked} className={`peer w-full px-4 pt-6 pb-2 rounded-lg text-base font-medium transition-all duration-300 outline-none focus:ring-2 disabled:opacity-60 disabled:cursor-not-allowed ${isDarkMode ? 'bg-black border border-zinc-700 text-white placeholder-transparent focus:ring-red-500 focus:border-red-500' : 'bg-white border border-gray-300 text-gray-900 placeholder-transparent focus:ring-indigo-500 focus:border-indigo-500'} `} placeholder=" " autoComplete="off" />
                 <label htmlFor="name" className={`absolute left-4 top-2 text-sm font-medium pointer-events-none transition-all duration-300 origin-left peer-placeholder-shown:top-5 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm ${isDarkMode ? 'text-zinc-400 peer-focus:text-red-400' : 'text-gray-400 peer-focus:text-indigo-400'}`}>Full Name *</label>
               </div>
               <div className="relative group">
-                <input required type="email" value={email} onChange={e=>setEmail(e.target.value)} id="email" disabled={appliedCoupon !== null} className={`peer w-full px-4 pt-6 pb-2 rounded-lg text-base font-medium transition-all duration-300 outline-none focus:ring-2 disabled:opacity-60 disabled:cursor-not-allowed ${isDarkMode ? 'bg-black border border-zinc-700 text-white placeholder-transparent focus:ring-red-500 focus:border-red-500' : 'bg-white border border-gray-300 text-gray-900 placeholder-transparent focus:ring-indigo-500 focus:border-indigo-500'} `} placeholder=" " autoComplete="off" />
+                <input required type="email" value={email} onChange={e=>setEmail(e.target.value)} id="email" disabled={isBookingLocked} className={`peer w-full px-4 pt-6 pb-2 rounded-lg text-base font-medium transition-all duration-300 outline-none focus:ring-2 disabled:opacity-60 disabled:cursor-not-allowed ${isDarkMode ? 'bg-black border border-zinc-700 text-white placeholder-transparent focus:ring-red-500 focus:border-red-500' : 'bg-white border border-gray-300 text-gray-900 placeholder-transparent focus:ring-indigo-500 focus:border-indigo-500'} `} placeholder=" " autoComplete="off" />
                 <label htmlFor="email" className={`absolute left-4 top-2 text-sm font-medium pointer-events-none transition-all duration-300 origin-left peer-placeholder-shown:top-5 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm ${isDarkMode ? 'text-zinc-400 peer-focus:text-red-400' : 'text-gray-400 peer-focus:text-indigo-400'}`}>Email Address *</label>
               </div>
               <div className="relative group sm:col-span-2">
-                <input required type="tel" value={phone} onChange={e=>setPhone(e.target.value)} id="phone" disabled={appliedCoupon !== null} className={`peer w-full px-4 pt-6 pb-2 rounded-lg text-base font-medium transition-all duration-300 outline-none focus:ring-2 disabled:opacity-60 disabled:cursor-not-allowed ${isDarkMode ? 'bg-black border border-zinc-700 text-white placeholder-transparent focus:ring-red-500 focus:border-red-500' : 'bg-white border border-gray-300 text-gray-900 placeholder-transparent focus:ring-indigo-500 focus:border-indigo-500'} `} placeholder=" " autoComplete="tel" />
+                <input required type="tel" value={phone} onChange={e=>setPhone(e.target.value)} id="phone" disabled={isBookingLocked} className={`peer w-full px-4 pt-6 pb-2 rounded-lg text-base font-medium transition-all duration-300 outline-none focus:ring-2 disabled:opacity-60 disabled:cursor-not-allowed ${isDarkMode ? 'bg-black border border-zinc-700 text-white placeholder-transparent focus:ring-red-500 focus:border-red-500' : 'bg-white border border-gray-300 text-gray-900 placeholder-transparent focus:ring-indigo-500 focus:border-indigo-500'} `} placeholder=" " autoComplete="tel" />
                 <label htmlFor="phone" className={`absolute left-4 top-2 text-sm font-medium pointer-events-none transition-all duration-300 origin-left peer-placeholder-shown:top-5 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm ${isDarkMode ? 'text-zinc-400 peer-focus:text-red-400' : 'text-gray-400 peer-focus:text-indigo-400'}`}>Contact Number *</label>
               </div>
             </div>
@@ -458,8 +457,8 @@ export default function Booking(){
               <h3 className={`text-base font-semibold ${isDarkMode ? 'text-red-400' : 'text-indigo-600'} mb-1`}>Ticket Type</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {event.ticketTypes.map((ticketType, idx) => (
-                  <label key={idx} className={`relative flex flex-col gap-2 p-4 rounded-lg transition-all duration-200 ${appliedCoupon ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'} ${isDarkMode ? 'bg-black border border-white/10' : 'bg-gray-50 border border-gray-300'} ${selectedTicketType?.name === ticketType.name ? (isDarkMode ? 'ring-2 ring-red-600 border-red-600 bg-black' : 'ring-2 ring-indigo-500 border-indigo-500 shadow-md bg-indigo-50') : (isDarkMode ? 'hover:border-red-400 hover:bg-black' : 'hover:shadow-sm hover:border-indigo-400')}`}> 
-                    <input type="radio" name="ticketType" checked={selectedTicketType?.name === ticketType.name} onChange={() => !appliedCoupon && setSelectedTicketType(ticketType)} disabled={appliedCoupon !== null} className={`absolute top-3 right-3 w-5 h-5 disabled:cursor-not-allowed ${isDarkMode ? 'accent-red-600' : 'accent-indigo-600'}`} required />
+                  <label key={idx} className={`relative flex flex-col gap-2 p-4 rounded-lg transition-all duration-200 ${isBookingLocked ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'} ${isDarkMode ? 'bg-black border border-white/10' : 'bg-gray-50 border border-gray-300'} ${selectedTicketType?.name === ticketType.name ? (isDarkMode ? 'ring-2 ring-red-600 border-red-600 bg-black' : 'ring-2 ring-indigo-500 border-indigo-500 shadow-md bg-indigo-50') : (isDarkMode ? 'hover:border-red-400 hover:bg-black' : 'hover:shadow-sm hover:border-indigo-400')}`}> 
+                    <input type="radio" name="ticketType" checked={selectedTicketType?.name === ticketType.name} onChange={() => !isBookingLocked && setSelectedTicketType(ticketType)} disabled={isBookingLocked} className={`absolute top-3 right-3 w-5 h-5 disabled:cursor-not-allowed ${isDarkMode ? 'accent-red-600' : 'accent-indigo-600'}`} required />
                     <div className="flex flex-col gap-1">
                       <span className={`text-base font-semibold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>{ticketType.name}</span>
                       {ticketType.description && (<span className={`text-xs ${isDarkMode ? 'text-zinc-400' : 'text-gray-600'}`}>{ticketType.description}</span>)}
@@ -479,10 +478,10 @@ export default function Booking(){
             <div className="flex flex-col gap-2">
               <h3 className={`text-base font-semibold ${isDarkMode ? 'text-red-400' : 'text-indigo-600'} mb-1`}>Select Tickets</h3>
               <div className="flex items-center gap-4 flex-wrap">
-                <div className={`flex items-center gap-2 ${isDarkMode ? 'bg-black' : 'bg-gray-100'} rounded-lg px-3 py-2 border ${isDarkMode ? 'border-zinc-700' : 'border-gray-300'} ${appliedCoupon ? 'opacity-60' : ''}`}>
-                  <button type="button" aria-label="Decrease" onClick={()=>setQuantity(q=>Math.max(1, q-1))} disabled={quantity<=1 || appliedCoupon !== null} className={`w-8 h-8 flex items-center justify-center rounded-lg font-bold text-lg transition-all duration-200 focus:outline-none ${quantity<=1 || appliedCoupon ? 'opacity-40 cursor-not-allowed' : isDarkMode ? 'bg-red-600 text-white hover:bg-red-500' : 'bg-indigo-600 text-white hover:bg-indigo-500'}`}>-</button>
+                <div className={`flex items-center gap-2 ${isDarkMode ? 'bg-black' : 'bg-gray-100'} rounded-lg px-3 py-2 border ${isDarkMode ? 'border-zinc-700' : 'border-gray-300'} ${isBookingLocked ? 'opacity-60' : ''}`}>
+                  <button type="button" aria-label="Decrease" onClick={()=>setQuantity(q=>Math.max(1, q-1))} disabled={quantity<=1 || isBookingLocked} className={`w-8 h-8 flex items-center justify-center rounded-lg font-bold text-lg transition-all duration-200 focus:outline-none ${quantity<=1 || isBookingLocked ? 'opacity-40 cursor-not-allowed' : isDarkMode ? 'bg-red-600 text-white hover:bg-red-500' : 'bg-indigo-600 text-white hover:bg-indigo-500'}`}>-</button>
                   <span className="w-8 text-center text-lg font-semibold select-none">{quantity}</span>
-                  <button type="button" aria-label="Increase" onClick={()=>setQuantity(q=>{const maxLimit=Number.isFinite(maxPerUser)&&maxPerUser>0?maxPerUser:null;const maxSelectable=available===Infinity?(maxLimit||Infinity):(maxLimit?Math.min(available,maxLimit):available);return Math.min(q+1,maxSelectable)})} disabled={appliedCoupon !== null || (() => {const maxLimit=Number.isFinite(maxPerUser)&&maxPerUser>0?maxPerUser:null;const maxSelectable=available===Infinity?(maxLimit||Infinity):(maxLimit?Math.min(available,maxLimit):available);return quantity>=maxSelectable})()} className={`w-8 h-8 flex items-center justify-center rounded-lg font-bold text-lg transition-all duration-200 focus:outline-none ${appliedCoupon || (() => {const maxLimit=Number.isFinite(maxPerUser)&&maxPerUser>0?maxPerUser:null;const maxSelectable=available===Infinity?(maxLimit||Infinity):(maxLimit?Math.min(available,maxLimit):available);return quantity>=maxSelectable})() ? 'opacity-40 cursor-not-allowed' : isDarkMode ? 'bg-red-600 text-white hover:bg-red-500' : 'bg-indigo-600 text-white hover:bg-indigo-500'}`}>+</button>
+                  <button type="button" aria-label="Increase" onClick={()=>setQuantity(q=>{const maxLimit=Number.isFinite(maxPerUser)&&maxPerUser>0?maxPerUser:null;const maxSelectable=available===Infinity?(maxLimit||Infinity):(maxLimit?Math.min(available,maxLimit):available);return Math.min(q+1,maxSelectable)})} disabled={isBookingLocked || (() => {const maxLimit=Number.isFinite(maxPerUser)&&maxPerUser>0?maxPerUser:null;const maxSelectable=available===Infinity?(maxLimit||Infinity):(maxLimit?Math.min(available,maxLimit):available);return quantity>=maxSelectable})()} className={`w-8 h-8 flex items-center justify-center rounded-lg font-bold text-lg transition-all duration-200 focus:outline-none ${isBookingLocked || (() => {const maxLimit=Number.isFinite(maxPerUser)&&maxPerUser>0?maxPerUser:null;const maxSelectable=available===Infinity?(maxLimit||Infinity):(maxLimit?Math.min(available,maxLimit):available);return quantity>=maxSelectable})() ? 'opacity-40 cursor-not-allowed' : isDarkMode ? 'bg-red-600 text-white hover:bg-red-500' : 'bg-indigo-600 text-white hover:bg-indigo-500'}`}>+</button>
                 </div>
                 <span className={`px-3 py-1 rounded-full text-xs font-medium ${isDarkMode ? 'bg-red-900/50 text-red-300' : 'bg-indigo-100 text-indigo-700'}`}>{available===Infinity?'∞':available} Tickets Left</span>
               </div>
@@ -496,6 +495,7 @@ export default function Booking(){
               eventId={event.id}
               subtotal={subTotal}
               isDarkMode={isDarkMode}
+              disabled={showPayment}
               onCouponApplied={(couponData) => {
                 setAppliedCoupon(couponData)
               }}

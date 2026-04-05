@@ -1,417 +1,294 @@
-# km-event
+# K&M Events Platform
 
-## 🎫 High-Performance Event Management System
+A full-stack event management platform for creating events, managing bookings, handling role-based operations, and running high-throughput QR entry scanning workflows.
 
-A complete event management platform with **high-performance QR scanning** designed for large-scale events (10,000-20,000 attendees).
+## Overview
 
-### ✨ Key Features
+K&M Events is designed as a modular system with:
 
-- 🎫 **Event Management** - Create, manage, and promote events
-- 📱 **High-Performance QR Scanning** - Sub-50ms validation with offline support
-- 📊 **Real-Time Analytics** - Live monitoring of entries, gates, and staff
-- 💳 **Booking System** - Secure ticket booking and management
-- 🔐 **Role-Based Access** - Super Admin, Event Admin, Staff Admin, Staff
-- 🌙 **Dark Mode** - Full theme support
-- 📱 **Mobile-Optimized** - Responsive design for all devices
+- A React + Vite frontend in `Frontend-EZ`
+- A Node.js + Express backend in `server`
+- MongoDB for primary data storage
+- Optional Redis for high-performance scanner and caching workflows
 
----
+The platform supports multiple roles (Super Admin, Event Admin, Staff Admin, Staff, Attendee) and includes modules for bookings, payments, waitlists, coupons, notifications, and scanner analytics.
 
-## 🚀 Quick Start
+## Core Capabilities
 
-### Prerequisites
-- Node.js 16+
-- MongoDB
-- Redis 7+ (for high-performance scanning)
+- Event lifecycle management (create, publish, manage)
+- Booking and ticketing flows
+- Role-based authentication and authorization
+- Google OAuth and JWT-based auth flows
+- Razorpay payment integration
+- Waitlist and coupon modules
+- High-performance scanner APIs with analytics support
+- Documentation set covering architecture, data models, workflows, and module design
 
-### Installation
+## Tech Stack
+
+### Frontend
+
+- React 18
+- Vite 5
+- React Router 6
+- Tailwind CSS
+- Recharts
+- html5-qrcode
+
+### Backend
+
+- Node.js (ES Modules)
+- Express 5
+- MongoDB + Mongoose
+- Redis (optional/feature-driven)
+- Passport (Google OAuth)
+- JWT authentication
+
+## Repository Structure
+
+```text
+km-event/
+|-- Frontend-EZ/           # React frontend app
+|-- server/                # Express backend API
+|-- DOCUMENTATION_INDEX.md # Main docs entry point
+|-- SECURITY.md            # Security-related notes
+|-- API_EXAMPLES.md        # API usage examples
+`-- ...                    # Additional architecture and module docs
+```
+
+## Prerequisites
+
+- Node.js 18 or newer (recommended)
+- npm 9 or newer
+- MongoDB instance
+- Redis instance (recommended for scanner and caching features)
+
+## Quick Setup
+
+### 1. Clone and install dependencies
 
 ```bash
-# Clone repository
-git clone https://github.com/yourusername/km-event.git
+git clone <your-repository-url>
 cd km-event
 
-# Install backend dependencies
 cd server
 npm install
 
-# Install frontend dependencies
 cd ../Frontend-EZ
 npm install
 ```
 
-### Redis Setup (Required for QR Scanner)
+### 2. Configure environment variables
 
-**Windows (WSL2):**
-```bash
-wsl --install
-sudo apt update
-sudo apt install redis-server
-redis-server
-```
+Create `server/.env`.
 
-**Windows (Memurai):**
-- Download from https://www.memurai.com/
-- Install and run as Windows service
+Example template:
 
-**Docker:**
-```bash
-docker run -d -p 6379:6379 redis:7-alpine
-```
-
-### Configuration
-
-Create `server/.env`:
 ```env
-# Server
+# Runtime
+NODE_ENV=development
 PORT=5000
-MONGODB_URI=your-mongodb-connection-string
-JWT_SECRET=your-jwt-secret
+FRONTEND_URL=http://localhost:5173
 
-# Redis (for high-performance scanner)
-REDIS_HOST=localhost
-REDIS_PORT=6379
-REDIS_PASSWORD=
+# Database
+MONGO_URI=mongodb://localhost:27017/km-event
 
-# QR Encryption
-QR_ENCRYPTION_KEY=your-32-character-secret-key-here12345
+# Auth
+JWT_SECRET=replace-with-strong-secret
+JWT_REFRESH_SECRET=replace-with-strong-refresh-secret
+SESSION_SECRET=replace-with-strong-session-secret
+ACCESS_TOKEN_TTL=15m
+REFRESH_TOKEN_TTL=7d
+
+# Redis (optional but recommended)
+REDIS_ENABLED=true
+REDIS_URL=redis://localhost:6379
+
+# Scanner / ticket security
+QR_ENCRYPTION_KEY=replace-with-32-byte-key
+BOOKING_TICKET_LINK_SECRET=replace-with-strong-secret
+
+# Payments (Razorpay)
+RAZORPAY_KEY_ID=your-key-id
+RAZORPAY_KEY_SECRET=your-key-secret
+
+# Google OAuth (optional)
+GOOGLE_CLIENT_ID=your-client-id
+GOOGLE_CLIENT_SECRET=your-client-secret
+GOOGLE_CALLBACK_URL=http://localhost:5000/api/auth/google/callback
+ALLOWED_OAUTH_REDIRECT_ORIGINS=http://localhost:5173
+
+# Cloudinary (optional)
+CLOUDINARY_CLOUD_NAME=your-cloud-name
+CLOUDINARY_API_KEY=your-api-key
+CLOUDINARY_API_SECRET=your-api-secret
+
+# Email / SMTP (optional)
+EMAIL_USER=your-email
+EMAIL_PASS=your-email-password
+EMAIL_SMTP_LOGGER=false
+EMAIL_SMTP_DEBUG=false
+
+# Firebase (optional)
+FIREBASE_SERVICE_ACCOUNT_JSON=
+FIREBASE_SERVICE_ACCOUNT_PATH=
+
+# WhatsApp integration (optional)
+WHATSAPP_ACCESS_TOKEN=
+WHATSAPP_PHONE_NUMBER_ID=
+
+# Public backend URL (optional)
+BACKEND_PUBLIC_URL=http://localhost:5000
+API_URL=http://localhost:5000
 ```
 
-### Run Development Servers
+### 3. Start services
+
+Backend terminal:
 
 ```bash
-# Terminal 1: Backend
 cd server
-npm start
+npm run dev
+```
 
-# Terminal 2: Frontend
+Frontend terminal:
+
+```bash
 cd Frontend-EZ
 npm run dev
 ```
 
-Visit:
+### 4. Verify the setup
+
+Open these URLs after startup:
+
 - Frontend: http://localhost:5173
-- Backend API: http://localhost:5000
-- QR Scanner: http://localhost:5173/staff/hp-scanner
-- Analytics: http://localhost:5173/super-admin/scanner-analytics
+- Backend API base: http://localhost:5000
+- Health check: http://localhost:5000/api
 
----
+Expected health check response:
 
-## 📱 High-Performance QR Scanner
+	K&M Events API running...
 
-### Scanner Interface (`/staff/hp-scanner`)
+## Setup Checklist
 
-**Features:**
-- 📷 Real-time QR code scanning with device camera
-- ⌨️ Manual booking ID entry fallback
-- 📦 Offline mode with automatic sync queue
-- ⚡ Sub-50ms validation with performance metrics
-- 🔔 Audio feedback (success/error/duplicate)
-- 📝 Scan history tracking (last 50 scans)
-- 🎨 Modern gradient UI with animations
+- MongoDB is running and reachable by MONGO_URI
+- Backend starts without environment variable errors
+- Frontend loads successfully on http://localhost:5173
+- API health endpoint responds on http://localhost:5000/api
+- Login and role-based routes are accessible for test accounts
 
-**Usage:**
-1. Login as staff member
-2. Navigate to `/staff/hp-scanner`
-3. Configure device name and gate
-4. Start scanning QR codes
-5. System handles duplicates, offline mode, and syncing automatically
+## Environment Notes
 
-### Analytics Dashboard (`/super-admin/scanner-analytics`)
+- Keep all secrets in server/.env only
+- Use strong values for JWT_SECRET, SESSION_SECRET, and payment keys
+- Enable REDIS_ENABLED=true for scanner and cache-heavy features
+- For production, lock down CORS and set trusted origins only
+- Never commit server/.env to version control
 
-**Features:**
-- 📊 Live entry statistics (auto-refresh every 10s)
-- 📈 Interactive charts (gate traffic, entry timeline)
-- 👥 Staff performance metrics with success rates
-- ⚠️ Duplicate attempt monitoring
-- 🎯 Performance metrics (response time, cache hit rate)
+## Available Scripts
 
-**Metrics:**
-- Total entries and unique attendees
-- Active gates and staff count
-- Duplicate detection rate
-- Average response time
-- Cache hit rate (80%+)
+### Backend (`server/package.json`)
 
-### Performance Targets
+- `npm start` - Start backend with Node
+- `npm run dev` - Start backend with nodemon
+- `npm run seed:plans` - Seed subscription plans
+- `npm run seed:templates` - Seed templates
+- `npm run clear:templates` - Remove templates
+- `npm run generate:slugs` - Generate missing slugs
+- `npm run generate:shortcodes` - Generate short codes
+- `npm run enable:newsletter` - Enable newsletter flag for users
 
-| Metric | Target | Achieved |
-|--------|--------|----------|
-| Validation Time | <50ms | ✅ 30-50ms |
-| Cache Hit Rate | 80%+ | ✅ 80%+ |
-| System Capacity | 3,000/min | ✅ 3,000+/min |
-| Device Limit | 60/min | ✅ 60/min |
-| Concurrent Devices | 100+ | ✅ 100+ |
+### Frontend (`Frontend-EZ/package.json`)
 
----
+- `npm run dev` - Start Vite development server
+- `npm run build` - Build production assets
+- `npm run preview` - Preview production build locally
 
-## 📚 Documentation
+## API Surface
 
-### Quick Start Guides
-- **[QR_SYSTEM_QUICK_SETUP.md](QR_SYSTEM_QUICK_SETUP.md)** - 5-minute setup guide
-- **[QUICK_ACCESS_GUIDE.md](QUICK_ACCESS_GUIDE.md)** - Quick reference for accessing features
+The backend mounts route groups under:
 
-### Technical Documentation
-- **[HIGH_PERFORMANCE_QR_SYSTEM.md](HIGH_PERFORMANCE_QR_SYSTEM.md)** - Complete technical architecture
-- **[HIGH_PERFORMANCE_QR_UI_GUIDE.md](HIGH_PERFORMANCE_QR_UI_GUIDE.md)** - UI user guide
-- **[SYSTEM_VISUAL_OVERVIEW.md](SYSTEM_VISUAL_OVERVIEW.md)** - Visual system diagrams
-- **[IMPLEMENTATION_COMPLETE_SUMMARY.md](IMPLEMENTATION_COMPLETE_SUMMARY.md)** - Implementation summary
+- `/api/auth`
+- `/api/events`
+- `/api/bookings`
+- `/api/payments`
+- `/api/hp-scanner`
+- `/api/super-admin`
+- `/api/event-admin`
+- `/api/staff-admin`
+- `/api/staff`
+- and additional module-specific endpoints
 
-### Other Documentation
-- [GOOGLE_OAUTH_SETUP.md](GOOGLE_OAUTH_SETUP.md) - OAuth configuration
-- [SUBSCRIPTION_QUICK_START.md](SUBSCRIPTION_QUICK_START.md) - Subscription system setup
-- [EVENT_MODULE_README.md](EVENT_MODULE_README.md) - Event management guide
+Use `API_EXAMPLES.md` for request and response examples.
 
----
+## Deployment Notes
 
-## 🏗️ System Architecture
+- Production backend serves frontend static files from `Frontend-EZ/dist`.
+- Build frontend before production deployment:
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                    Frontend (React)                      │
-│  ┌──────────────────┐      ┌──────────────────┐        │
-│  │  Scanner UI      │      │  Analytics UI    │        │
-│  │  - QR Camera     │      │  - Live Stats    │        │
-│  │  - Offline Queue │      │  - Charts        │        │
-│  └──────────────────┘      └──────────────────┘        │
-└─────────────────────────────────────────────────────────┘
-                        │ HTTP/REST API
-                        ▼
-┌─────────────────────────────────────────────────────────┐
-│              Backend (Node.js/Express)                   │
-│  ┌────────────────────────────────────────────────┐    │
-│  │    High-Performance Scanner Controller         │    │
-│  │    - QR validation (<50ms)                     │    │
-│  │    - Offline sync (batch 100)                  │    │
-│  │    - Real-time analytics                       │    │
-│  └────────────────────────────────────────────────┘    │
-│           │                          │                   │
-│           ▼                          ▼                   │
-│  ┌────────────────┐       ┌─────────────────┐          │
-│  │  Redis Cache   │       │  MongoDB        │          │
-│  │  (2-5ms)       │       │  (10-20ms)      │          │
-│  └────────────────┘       └─────────────────┘          │
-└─────────────────────────────────────────────────────────┘
-```
-
-### Tech Stack
-
-**Frontend:**
-- React 18
-- React Router 6
-- Tailwind CSS
-- html5-qrcode (QR scanning)
-- recharts (Analytics charts)
-- Framer Motion (Animations)
-
-**Backend:**
-- Node.js + Express
-- MongoDB + Mongoose
-- Redis 7 (Caching)
-- JWT Authentication
-- AES-256-GCM Encryption
-
----
-
-## 🎯 User Roles
-
-### Super Admin
-- Full system access
-- User management
-- Event request approval
-- Scanner analytics dashboard
-- System configuration
-
-### Event Admin
-- Event management
-- Booking management
-- Feature toggles
-- Event-specific analytics
-
-### Staff Admin
-- Staff team management
-- Entry log viewing
-- Gate assignments
-
-### Staff (Scanner)
-- QR code scanning
-- Manual entry
-- Offline mode support
-- Basic statistics viewing
-
----
-
-## 🔐 Security Features
-
-- ✅ AES-256-GCM QR code encryption
-- ✅ JWT authentication with role-based access
-- ✅ Device ID tracking for all scans
-- ✅ Rate limiting (4 tiers)
-- ✅ Replay attack prevention
-- ✅ Duplicate detection and logging
-- ✅ Abuse monitoring (>20 failures = block)
-- ✅ Redis atomic operations (race condition safe)
-
----
-
-## 🧪 Testing
-
-### Test Scanner
 ```bash
-# Start development servers
-npm run dev  # Frontend
-npm start    # Backend (in server directory)
-
-# Visit test page
-http://localhost:5173/qr-scanner-test
+cd Frontend-EZ
+npm run build
 ```
 
-### Test Accounts
-Create test accounts with different roles:
-- Super Admin: Full access
-- Event Admin: Event management
-- Staff: Scanner access
+- Ensure production values for secrets and external integrations in `server/.env`.
+- `Frontend-EZ/render.yaml` is available for Render-oriented deployment workflows.
 
----
+## Troubleshooting
 
-## 📦 Project Structure
+### Backend fails to start
 
-```
-km-event/
-├─ server/                       # Backend
-│  ├─ config/
-│  │  ├─ db.js
-│  │  ├─ passport.js
-│  │  └─ redis.js ✨            # Redis caching
-│  ├─ controllers/
-│  │  └─ highPerformanceScannerController.js ✨
-│  ├─ middleware/
-│  │  ├─ authMiddleware.js
-│  │  ├─ featureMiddleware.js
-│  │  └─ rateLimitMiddleware.js ✨
-│  ├─ models/
-│  │  ├─ EntryLog.js ✨          # Enhanced with QR fields
-│  │  ├─ User.js
-│  │  └─ Event.js
-│  ├─ routes/
-│  │  └─ highPerformanceScannerRoutes.js ✨
-│  ├─ utils/
-│  │  └─ qrSecurity.js ✨        # QR encryption
-│  └─ server.js
-│
-├─ Frontend-EZ/                  # Frontend
-│  ├─ src/
-│  │  ├─ pages/
-│  │  │  ├─ staff/
-│  │  │  │  └─ HighPerformanceScannerScreen.jsx ✨
-│  │  │  ├─ admin/
-│  │  │  │  └─ ScannerAnalyticsDashboard.jsx ✨
-│  │  │  └─ public/
-│  │  │     └─ QRScannerTestPage.jsx ✨
-│  │  ├─ components/
-│  │  ├─ services/
-│  │  └─ utils/
-│  └─ package.json
-│
-└─ Documentation/                # Docs
-   ├─ HIGH_PERFORMANCE_QR_SYSTEM.md ✨
-   ├─ QR_SYSTEM_QUICK_SETUP.md ✨
-   ├─ HIGH_PERFORMANCE_QR_UI_GUIDE.md ✨
-   ├─ QUICK_ACCESS_GUIDE.md ✨
-   ├─ IMPLEMENTATION_COMPLETE_SUMMARY.md ✨
-   └─ SYSTEM_VISUAL_OVERVIEW.md ✨
-```
+- Check MONGO_URI and database availability
+- Confirm PORT is not in use
+- Verify JWT_SECRET and SESSION_SECRET are set
 
-✨ = High-performance QR scanner files
+### Frontend API requests fail
 
----
+- Confirm backend is running on port 5000
+- Verify FRONTEND_URL in server/.env
+- Check browser console and backend logs for CORS or auth errors
 
-## 🚀 Deployment
+### Scanner or performance features are unstable
 
-### Production Checklist
+- Ensure Redis is running and REDIS_URL is correct
+- Set REDIS_ENABLED=true
+- Check server logs for redis connection warnings
 
-**Backend:**
-- [ ] Set production MongoDB URI
-- [ ] Configure Redis cluster (for HA)
-- [ ] Set secure JWT_SECRET
-- [ ] Set QR_ENCRYPTION_KEY (32 chars)
-- [ ] Enable HTTPS
-- [ ] Configure CORS
-- [ ] Set up monitoring/logging
+## Documentation
 
-**Frontend:**
-- [ ] Build production bundle: `npm run build`
-- [ ] Configure API URL
-- [ ] Enable service worker (PWA)
-- [ ] Test offline mode
-- [ ] Optimize images
+Start with:
 
-**Redis:**
-- [ ] Set up Redis cluster/sentinel
-- [ ] Configure persistence (AOF/RDB)
-- [ ] Set maxmemory policy
-- [ ] Enable authentication
+- `DOCUMENTATION_INDEX.md`
 
-**Testing:**
-- [ ] Load test with 1000+ concurrent scans
-- [ ] Test offline sync with poor connectivity
-- [ ] Test duplicate detection
-- [ ] Verify rate limiting
+Frequently used references:
 
----
+- `ARCHITECTURE_DIAGRAMS.md`
+- `DATA_DICTIONARY.md`
+- `DATA_FLOW_DIAGRAM.md`
+- `ER_DIAGRAM.md`
+- `SECURITY.md`
+- `API_EXAMPLES.md`
+- `CREATE_EVENT_MODULE_DOCUMENTATION.md`
+- `SUBSCRIPTION_COMMISSION_MODULE.md`
+- `WAITLIST_IMPLEMENTATION.md`
+- `RAZORPAY_INTEGRATION_GUIDE.md`
 
-## 📄 License
+## Security and Compliance
 
-MIT License - See LICENSE file for details
+- Keep secrets only in environment variables
+- Do not commit `.env` files to version control
+- Rotate JWT, session, and payment secrets regularly
+- Enforce HTTPS in production
+- Restrict CORS origins in production environments
 
----
+## Contribution Guidelines
 
-## 👥 Contributors
+1. Create a feature branch from the main branch.
+2. Keep changes focused by module.
+3. Update related documentation when behavior changes.
+4. Test both frontend and backend flows before opening a PR.
 
-- Your Name - Initial work
+## License
 
----
-
-## 🆘 Support
-
-For issues or questions:
-1. Check documentation files
-2. Review [HIGH_PERFORMANCE_QR_SYSTEM.md](HIGH_PERFORMANCE_QR_SYSTEM.md)
-3. Check [QUICK_ACCESS_GUIDE.md](QUICK_ACCESS_GUIDE.md)
-4. Open an issue on GitHub
-
----
-
-## 🎉 Features Implemented
-
-### Core Features ✅
-- [x] Event management
-- [x] User authentication (JWT + OAuth)
-- [x] Booking system
-- [x] Role-based access control
-- [x] Dark mode
-
-### High-Performance QR Scanner ✅
-- [x] Sub-50ms QR validation
-- [x] Redis caching layer
-- [x] Offline mode with sync
-- [x] QR encryption (AES-256-GCM)
-- [x] Rate limiting (4 tiers)
-- [x] Real-time analytics
-- [x] Scanner UI (mobile-optimized)
-- [x] Analytics dashboard
-- [x] Duplicate detection
-- [x] Staff performance tracking
-
-### Coming Soon 🚧
-- [ ] QR code generation for bookings
-- [ ] Export analytics to CSV/PDF
-- [ ] Push notifications
-- [ ] PWA offline support
-- [ ] Biometric authentication
-- [ ] Heat maps for entry patterns
-
----
-
-**Last Updated:** December 2024  
-**Version:** 1.0.0  
-**Status:** ✅ Production Ready
+No license file is currently present in the repository. Add a `LICENSE` file if you want to define usage terms explicitly.
