@@ -91,7 +91,7 @@ export default function ForOrganizersContentManager() {
     setFormData((prev) => {
       const newItem =
         section === 'benefits'
-          ? { icon: '🎯', title: '', description: '' }
+          ? { icon: '', title: '', description: '' }
           : section === 'steps'
           ? { number: String((prev[section].items.length + 1)), title: '', description: '' }
           : { question: '', answer: '' }

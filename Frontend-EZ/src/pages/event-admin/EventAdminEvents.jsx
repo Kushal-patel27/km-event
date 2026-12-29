@@ -35,30 +35,24 @@ export default function EventAdminEvents() {
   const handleExport = async (format, filters) => {
     try {
       setError('')
-      
       // Build query params - export event admin's events
       const params = new URLSearchParams({ format })
-      
       if (filters.startDate) params.append('startDate', filters.startDate)
       if (filters.endDate) params.append('endDate', filters.endDate)
       if (filters.ticketType) params.append('ticketType', filters.ticketType)
       if (filters.status) params.append('status', filters.status)
       if (filters.selectedFields?.length) params.append('selectedFields', filters.selectedFields.join(','))
-      
       // Call export API - use event-admin specific endpoint
       const response = await API.get(`/event-admin/export/events?${params.toString()}`, {
         responseType: 'blob'
       })
-      
       // Create download link
       const url = window.URL.createObjectURL(new Blob([response.data]))
       const link = document.createElement('a')
       link.href = url
-      
       // Determine file extension
       const ext = format === 'csv' ? 'csv' : format === 'xlsx' ? 'xlsx' : 'pdf'
       link.setAttribute('download', `my-events-export-${Date.now()}.${ext}`)
-      
       document.body.appendChild(link)
       link.click()
       link.remove()
@@ -136,7 +130,7 @@ export default function EventAdminEvents() {
                 onClick={() => setShowExportModal(true)}
                 className="w-full sm:w-auto px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium"
               >
-                📥 Export Events
+                Export Events
               </button>
             </div>
           )}
@@ -171,7 +165,6 @@ export default function EventAdminEvents() {
 function EventCard({ event, onSelect }) {
   const eventDate = new Date(event.date);
   const isPast = eventDate < new Date();
-  
   return (
     <div 
       className="bg-white border border-gray-200 rounded-xl p-4 sm:p-6 hover:shadow-md transition-shadow cursor-pointer"
@@ -181,8 +174,8 @@ function EventCard({ event, onSelect }) {
         <div className="flex-1">
           <h3 className="text-lg font-bold text-gray-900">{event.title}</h3>
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 mt-2 text-sm text-gray-600">
-            <span>📅 {eventDate.toLocaleDateString()}</span>
-            <span>📍 {event.location}</span>
+            <span>{eventDate.toLocaleDateString()}</span>
+            <span>{event.location}</span>
             <span className={`px-2 py-1 rounded-full text-xs font-medium ${
               isPast ? 'bg-gray-100 text-gray-700' : 'bg-green-100 text-green-700'
             }`}>
@@ -245,11 +238,9 @@ function EventDetails({ event, onBack, onUpdate }) {
     try {
       setSaving(true)
       setEditError('')
-      
       // Calculate total capacity and use first ticket type price as base price
       const totalCapacity = formData.ticketTypes.reduce((sum, t) => sum + Number(t.quantity), 0)
       const basePrice = formData.ticketTypes.length > 0 ? formData.ticketTypes[0].price : 0
-      
       const payload = {
         title: formData.title,
         description: formData.description,
@@ -266,7 +257,6 @@ function EventDetails({ event, onBack, onUpdate }) {
       }
       const res = await API.put(`/event-admin/events/${event._id}`, payload)
       const updated = res.data?.event || res.data
-      
       // Update local state immediately
       setEventData(updated)
       // Update parent component's list
@@ -351,7 +341,6 @@ function EventDetails({ event, onBack, onUpdate }) {
         .map(normalizePlan)
         .sort((a, b) => (a.displayOrder || 0) - (b.displayOrder || 0))
       setPlans(normalized)
-      
       // Fetch current subscription
       try {
         const currentRes = await API.get(`/event-admin/events/${event._id}/subscription`)
@@ -378,13 +367,11 @@ function EventDetails({ event, onBack, onUpdate }) {
 
   const handleConfirmUpgrade = async () => {
     if (!selectedPlan) return
-    
     try {
       setUpgradingPlan(true)
       const res = await API.post(`/event-admin/events/${event._id}/subscription`, {
         planId: selectedPlan._id
       })
-      
       if (res.data.success) {
         setCurrentPlan(selectedPlan)
         setShowConfirmModal(false)
@@ -446,14 +433,13 @@ function EventDetails({ event, onBack, onUpdate }) {
   const ticketingEnabled = features?.ticketing?.enabled !== false
   const subAdminsEnabled = features?.subAdmins?.enabled !== false
   const scannerEnabled = features?.scannerApp?.enabled !== false
-  
   const tabs = [
-    analyticsEnabled && { id: 'overview', label: '📊 Overview' },
-    ticketingEnabled && { id: 'tickets', label: '🎫 Ticket Types' },
-    subAdminsEnabled && { id: 'staff', label: '👥 Staff' },
-    ticketingEnabled && { id: 'bookings', label: '📋 Bookings' },
-    scannerEnabled && { id: 'logs', label: '📝 Entry Logs' },
-    { id: 'sharing', label: '🌐 Public Sharing' },
+    analyticsEnabled && { id: 'overview', label: 'Overview' },
+    ticketingEnabled && { id: 'tickets', label: 'Ticket Types' },
+    subAdminsEnabled && { id: 'staff', label: 'Staff' },
+    ticketingEnabled && { id: 'bookings', label: 'Bookings' },
+    scannerEnabled && { id: 'logs', label: 'Entry Logs' },
+    { id: 'sharing', label: 'Public Sharing' },
   ].filter(Boolean)
 
   // Adjust active tab if current tab is disabled
@@ -478,15 +464,15 @@ function EventDetails({ event, onBack, onUpdate }) {
           <div className="flex-1">
             <h2 className="text-2xl font-bold text-gray-900">{eventData.title}</h2>
             <div className="flex items-center gap-4 mt-2 text-sm text-gray-600">
-              <span>📅 {new Date(eventData.date).toLocaleDateString()}</span>
-              <span>📍 {eventData.location}</span>
+              <span>{new Date(eventData.date).toLocaleDateString()}</span>
+              <span>{eventData.location}</span>
             </div>
           </div>
           <button
             onClick={() => setEditMode(true)}
             className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
           >
-            ✏️ Edit Event
+            Edit Event
           </button>
         </div>
       </div>
@@ -526,7 +512,7 @@ function EventDetails({ event, onBack, onUpdate }) {
           onClick={handleShowPlans}
           className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg transition-all hover:shadow-lg"
         >
-          📋 View All Subscription Plans
+          View All Subscription Plans
         </button>
       </div>
 
@@ -596,35 +582,35 @@ function EventDetails({ event, onBack, onUpdate }) {
             analyticsEnabled ? (
               <OverviewTab event={eventData} onShowPlans={handleShowPlans} />
             ) : (
-              <FeatureDisabledMessage featureName="Analytics" featureIcon="📊" onShowPlans={handleShowPlans} />
+              <FeatureDisabledMessage featureName="Analytics" onShowPlans={handleShowPlans} />
             )
           )}
           {activeTab === 'tickets' && (
             ticketingEnabled ? (
               <TicketTypesTab event={eventData} onRefresh={refreshEvent} />
             ) : (
-              <FeatureDisabledMessage featureName="Ticketing" featureIcon="🎫" onShowPlans={handleShowPlans} />
+              <FeatureDisabledMessage featureName="Ticketing" onShowPlans={handleShowPlans} />
             )
           )}
           {activeTab === 'staff' && (
             subAdminsEnabled ? (
               <StaffTab event={eventData} onRefresh={refreshEvent} />
             ) : (
-              <FeatureDisabledMessage featureName="Sub-Admins" featureIcon="👥" onShowPlans={handleShowPlans} />
+              <FeatureDisabledMessage featureName="Sub-Admins" onShowPlans={handleShowPlans} />
             )
           )}
           {activeTab === 'bookings' && (
             ticketingEnabled ? (
               <BookingsTab eventId={eventData._id} />
             ) : (
-              <FeatureDisabledMessage featureName="Bookings" featureIcon="📋" onShowPlans={handleShowPlans} />
+              <FeatureDisabledMessage featureName="Bookings" onShowPlans={handleShowPlans} />
             )
           )}
           {activeTab === 'logs' && (
             scannerEnabled ? (
               <EntryLogsTab eventId={eventData._id} />
             ) : (
-              <FeatureDisabledMessage featureName="Entry Logs & Scanner" featureIcon="📝" onShowPlans={handleShowPlans} />
+              <FeatureDisabledMessage featureName="Entry Logs & Scanner" onShowPlans={handleShowPlans} />
             )
           )}
           {activeTab === 'sharing' && (
@@ -647,7 +633,7 @@ function EventDetails({ event, onBack, onUpdate }) {
           <div className="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto">
             <div className="sticky top-0 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between rounded-t-2xl">
               <div>
-                <h3 className="text-2xl font-bold text-gray-900">📋 Subscription Plans</h3>
+                <h3 className="text-2xl font-bold text-gray-900">Subscription Plans</h3>
                 {currentPlan && (
                   <p className="text-sm text-gray-600 mt-1">Current Plan: <span className="font-semibold text-indigo-600">{currentPlan.displayName || currentPlan.name}</span></p>
                 )}
@@ -696,7 +682,6 @@ function EventDetails({ event, onBack, onUpdate }) {
             <p className="text-gray-700 mb-6">
               Are you sure you want to {currentPlan ? 'change' : 'subscribe'} to the <span className="font-bold text-indigo-600">{selectedPlan.displayName || selectedPlan.name}</span> plan?
             </p>
-            
             <div className="bg-gray-50 rounded-lg p-4 mb-6">
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
@@ -745,7 +730,6 @@ function EventDetails({ event, onBack, onUpdate }) {
 // Plan Card Component
 function PlanCard({ plan, currentPlan, onSelect }) {
   if (!plan) return null
-  
   const isCurrentPlan = currentPlan && (currentPlan._id === plan._id || currentPlan.name === plan.name)
   const featureEntries = plan.features ? Object.entries(plan.features) : []
 
@@ -788,7 +772,6 @@ function PlanCard({ plan, currentPlan, onSelect }) {
 
     return parts.length > 0 ? parts.join(' • ') : key
   }
-  
   return (
     <button
       type="button"
@@ -825,7 +808,6 @@ function PlanCard({ plan, currentPlan, onSelect }) {
           )}
         </div>
       )}
-      
       {featureEntries.length > 0 && (
         <div className="space-y-2 text-xs border-t border-gray-200 pt-3">
           {featureEntries.map(([key, feature]) => {
@@ -845,7 +827,7 @@ function PlanCard({ plan, currentPlan, onSelect }) {
 }
 
 // Reusable component for feature disabled message
-function FeatureDisabledMessage({ featureName, featureIcon = '🔒', onShowPlans }) {
+function FeatureDisabledMessage({ featureName, onShowPlans }) {
   return (
     <div className="bg-gradient-to-br from-yellow-50 to-orange-50 border-2 border-yellow-300 rounded-2xl p-10 text-center shadow-lg">
       <div className="bg-white rounded-full w-24 h-24 flex items-center justify-center mx-auto mb-6 shadow-md">
@@ -853,7 +835,7 @@ function FeatureDisabledMessage({ featureName, featureIcon = '🔒', onShowPlans
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
         </svg>
       </div>
-      <h3 className="text-3xl font-bold text-gray-900 mb-4">{featureIcon} {featureName} Not Available</h3>
+      <h3 className="text-3xl font-bold text-gray-900 mb-4">{featureName} Not Available</h3>
       <p className="text-lg text-gray-700 mb-6 max-w-lg mx-auto">
         {featureName} features are not enabled for this event.
       </p>
@@ -960,7 +942,7 @@ function OverviewTab({ event, onShowPlans }) {
           <svg className="w-20 h-20 mx-auto mb-4 text-yellow-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
           </svg>
-          <h3 className="text-2xl font-bold text-gray-900 mb-3">📊 Analytics Feature Disabled</h3>
+          <h3 className="text-2xl font-bold text-gray-900 mb-3">Analytics Feature Disabled</h3>
           <p className="text-lg text-gray-700 mb-2">
             {error.message}
           </p>
@@ -988,7 +970,6 @@ function OverviewTab({ event, onShowPlans }) {
         </div>
       )
     }
-    
     return (
       <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
         <p className="text-red-700">{error.message}</p>
@@ -1046,7 +1027,7 @@ function TicketTypesTab({ event, onRefresh }) {
       onRefresh()
     } catch (err) {
       if (err.response?.status === 403 && err.response?.data?.feature === 'ticketing') {
-        setError('⚠️ Ticketing feature is disabled for this event. Please contact your administrator or upgrade your plan.')
+        setError('Ticketing feature is disabled for this event. Please contact your administrator or upgrade your plan.')
       } else {
         setError(err.response?.data?.message || 'Failed to add ticket type')
       }
@@ -1094,7 +1075,6 @@ function TicketTypesTab({ event, onRefresh }) {
   return (
     <div className="space-y-4">
       {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded">{error}</div>}
-      
       <button
         onClick={() => {
           setAdding(!adding)
@@ -1215,7 +1195,6 @@ function StaffTab({ event, onRefresh }) {
       // Search for staff by email using Event Admin endpoint
       const searchRes = await API.get(`/event-admin/staff/search?email=${email}`)
       const user = searchRes.data.users?.find(u => u.email === email)
-      
       if (!user) {
         setError('Staff member not found with that email')
         return
@@ -1290,7 +1269,6 @@ function StaffTab({ event, onRefresh }) {
   return (
     <div className="space-y-4">
       {error && <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-2 rounded">{error}</div>}
-      
       <div className="flex flex-wrap gap-3">
         <button
           onClick={() => setAssigning(!assigning)}
@@ -1472,7 +1450,7 @@ function BookingsTab({ eventId }) {
         onClick={handleDownload}
         className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
       >
-        📥 Download Attendee List (CSV)
+        Download Attendee List (CSV)
       </button>
 
       {bookings.length === 0 ? (
@@ -1510,7 +1488,7 @@ function BookingsTab({ eventId }) {
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      {booking.lastScannedAt ? '✅ Yes' : '❌ No'}
+                      {booking.lastScannedAt ? 'Yes' : 'No'}
                     </td>
                   </tr>
                 ))}

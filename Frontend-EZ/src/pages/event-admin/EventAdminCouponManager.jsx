@@ -385,7 +385,7 @@ export default function EventAdminCouponManager() {
               {events.length === 0 ? (
                 <div className={`p-4 rounded-lg border-2 border-dashed ${isDarkMode ? 'bg-yellow-900/20 border-yellow-700' : 'bg-yellow-50 border-yellow-300'}`}>
                   <p className={`text-sm font-medium ${isDarkMode ? 'text-yellow-300' : 'text-yellow-800'}`}>
-                    📅 No events found
+                    No events found
                   </p>
                   <p className={`text-xs mt-1 ${isDarkMode ? 'text-yellow-400' : 'text-yellow-700'}`}>
                     Create an event first to apply this coupon to specific events. For now, this coupon will apply to all future events.
@@ -411,7 +411,7 @@ export default function EventAdminCouponManager() {
                     ))}
                   </div>
                   <p className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-                    💡 Leave empty to apply this coupon to all your events
+                    Leave empty to apply this coupon to all your events
                   </p>
                 </div>
               )}

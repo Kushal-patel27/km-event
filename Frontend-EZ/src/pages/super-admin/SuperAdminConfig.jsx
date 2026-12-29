@@ -31,15 +31,11 @@ export default function SuperAdminConfig() {
     try {
       setError('')
       setSuccess('')
-      
       // Log what we're sending to verify it's correct
       console.log('[CONFIG SAVE] Sending to backend:', localConfig);
-      
       // Send complete config object
       const response = await API.put('/super-admin/config', localConfig)
-      
       console.log('[CONFIG SAVE] Response from backend:', response.data.config);
-      
       // Update local state with response from server (the actual DB state)
       setConfig(response.data.config)
       setLocalConfig(JSON.parse(JSON.stringify(response.data.config)))
@@ -125,7 +121,7 @@ export default function SuperAdminConfig() {
         <>
             {/* QR Code Rules */}
             <ConfigSection
-              title="🔲 QR Code Rules"
+              title="QR Code Rules"
               description="Configure how QR codes are generated and validated"
             >
               <ConfigToggle
@@ -148,7 +144,7 @@ export default function SuperAdminConfig() {
 
             {/* Ticket Limits */}
             <ConfigSection
-              title="🎫 Ticket Limits"
+              title="Ticket Limits"
               description="Set maximum ticket quantities and per-user limits"
             >
               <ConfigInput
@@ -173,7 +169,7 @@ export default function SuperAdminConfig() {
 
             {/* Security Settings */}
             <ConfigSection
-              title="🔐 Security Settings"
+              title="Security Settings"
               description="Configure password policies and session management"
             >
               <ConfigToggle
@@ -208,7 +204,7 @@ export default function SuperAdminConfig() {
 
             {/* Email Notifications */}
             <ConfigSection
-              title="📧 Email Notifications"
+              title="Email Notifications"
               description="Configure automated email settings"
             >
               <ConfigToggle
@@ -243,7 +239,7 @@ export default function SuperAdminConfig() {
                 onClick={handleSaveConfig}
                 className="flex-1 px-6 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-semibold transition"
               >
-                💾 Save Configuration
+                Save Configuration
               </button>
               <button
                 onClick={fetchConfig}

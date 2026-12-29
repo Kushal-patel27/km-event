@@ -391,12 +391,11 @@ export default function AdminCouponManager() {
                 <label className={`block text-sm font-medium mb-3 ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>
                   Apply to Specific Events {formData.eventIds.length > 0 && `(${formData.eventIds.length} selected)`}
                 </label>
-                
                 {/* Event Search */}
                 <div className="mb-3">
                   <input
                     type="text"
-                    placeholder="🔍 Search events..."
+                    placeholder="Search events..."
                     value={eventSearch}
                     onChange={(e) => setEventSearch(e.target.value)}
                     className={`w-full px-4 py-2 rounded-lg border transition ${
@@ -488,7 +487,7 @@ export default function AdminCouponManager() {
                                 {event.title}
                               </p>
                               <p className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-                                📅 {event.eventDate?.split('T')[0]}
+                                {event.eventDate?.split('T')[0]}
                               </p>
                             </div>
                             {event.category && (
@@ -503,7 +502,7 @@ export default function AdminCouponManager() {
                 </div>
 
                 <p className={`mt-2 text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-500'}`}>
-                  💡 Tip: Leave empty to apply this coupon to all events
+                  Tip: Leave empty to apply this coupon to all events
                 </p>
               </div>
             </div>

@@ -14,7 +14,6 @@ const EventRequestsDashboard = () => {
   const [showRejectModal, setShowRejectModal] = useState(false)
   const [rejectReason, setRejectReason] = useState('')
   const [adminNotes, setAdminNotes] = useState('')
-  
   // Feature overrides
   const [featureOverrides, setFeatureOverrides] = useState({
     ticketing: false,
@@ -187,9 +186,9 @@ const EventRequestsDashboard = () => {
                     <h3 className="text-xl font-bold text-gray-800 mb-1">{request.title}</h3>
                     <p className="text-gray-600 text-sm mb-2">{request.description.substring(0, 150)}...</p>
                     <div className="flex flex-wrap gap-2 text-sm text-gray-700">
-                      <span className="bg-gray-100 px-2 py-1 rounded">📅 {new Date(request.date).toLocaleDateString()}</span>
-                      <span className="bg-gray-100 px-2 py-1 rounded">📍 {request.location}</span>
-                      <span className="bg-gray-100 px-2 py-1 rounded">🎫 {request.totalTickets} tickets</span>
+                      <span className="bg-gray-100 px-2 py-1 rounded">{new Date(request.date).toLocaleDateString()}</span>
+                      <span className="bg-gray-100 px-2 py-1 rounded">{request.location}</span>
+                      <span className="bg-gray-100 px-2 py-1 rounded">{request.totalTickets} tickets</span>
                       <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded font-medium">{request.planSelected}</span>
                     </div>
                   </div>
@@ -202,12 +201,11 @@ const EventRequestsDashboard = () => {
                   <div className="grid md:grid-cols-2 gap-4 mb-4">
                     <div>
                       <h4 className="font-semibold text-gray-800 mb-2">Organizer Details</h4>
-                      <p className="text-sm text-gray-600">👤 {request.organizerName}</p>
-                      <p className="text-sm text-gray-600">📧 {request.organizerEmail}</p>
-                      {request.organizerPhone && <p className="text-sm text-gray-600">📞 {request.organizerPhone}</p>}
-                      {request.organizerCompany && <p className="text-sm text-gray-600">🏢 {request.organizerCompany}</p>}
+                      <p className="text-sm text-gray-600">{request.organizerName}</p>
+                      <p className="text-sm text-gray-600">{request.organizerEmail}</p>
+                      {request.organizerPhone && <p className="text-sm text-gray-600">{request.organizerPhone}</p>}
+                      {request.organizerCompany && <p className="text-sm text-gray-600">{request.organizerCompany}</p>}
                     </div>
-                    
                     <div>
                       <h4 className="font-semibold text-gray-800 mb-2">Requested Features</h4>
                       <div className="flex flex-wrap gap-1">
@@ -262,7 +260,6 @@ const EventRequestsDashboard = () => {
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6">
               <h2 className="text-2xl font-bold text-gray-800 mb-4">Approve Event Request</h2>
-              
               <div className="mb-4">
                 <h3 className="text-lg font-semibold text-gray-800 mb-2">Event: {selectedRequest.title}</h3>
                 <p className="text-gray-600 text-sm">Plan: <strong>{selectedRequest.planSelected}</strong></p>
@@ -271,7 +268,6 @@ const EventRequestsDashboard = () => {
               <div className="border rounded p-4 mb-4">
                 <h4 className="font-semibold text-gray-800 mb-3">Configure Features (Toggle to Override)</h4>
                 <p className="text-sm text-gray-600 mb-3">Enable or disable features for this event. Changes here will override the default plan features.</p>
-                
                 <div className="grid grid-cols-2 gap-3">
                   {Object.entries(featureLabels).map(([key, label]) => (
                     <label key={key} className="flex items-center space-x-2 cursor-pointer">
@@ -321,7 +317,6 @@ const EventRequestsDashboard = () => {
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
             <div className="bg-white rounded-lg max-w-lg w-full p-6">
               <h2 className="text-2xl font-bold text-gray-800 mb-4">Reject Event Request</h2>
-              
               <div className="mb-4">
                 <h3 className="text-lg font-semibold text-gray-800 mb-2">Event: {selectedRequest.title}</h3>
               </div>

@@ -322,7 +322,7 @@ export default function SuperAdminEventRequests() {
                         onClick={() => navigate(`/super-admin/event-requests/${request._id}/features`)}
                         className="w-full px-4 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-semibold transition"
                       >
-                        ⚙️ Configure Features & Limits
+                        Configure Features & Limits
                       </button>
                     </div>
                   )}

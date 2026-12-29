@@ -272,8 +272,8 @@ export default function SuperAdminStaff() {
                   onChange={handleInputChange}
                   className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
-                  <option value="staff">Staff (Scanner Only) 🎫📱 - Entry execution only</option>
-                  <option value="staff_admin">Staff Admin (Gate/Team Manager) 🎯 - Manage staff & approve entries</option>
+                  <option value="staff">Staff (Scanner Only) - Entry execution only</option>
+                  <option value="staff_admin">Staff Admin (Gate/Team Manager) - Manage staff & approve entries</option>
                 </select>
                 <p className="text-xs text-gray-500 mt-1">
                   {formData.role === "staff" 
@@ -381,7 +381,7 @@ export default function SuperAdminStaff() {
                               : "bg-blue-100 text-blue-700"
                           }`}
                         >
-                          {member.role === "staff_admin" ? "🎯 Staff Admin" : "🎫📱 Scanner"}
+                          {member.role === "staff_admin" ? "Staff Admin" : "Scanner"}
                         </span>
                       </td>
                       <td className="px-4 sm:px-6 py-4 text-gray-600 text-sm">

@@ -56,30 +56,22 @@ export default function StaffAdminDashboard() {
           <StatCard 
             label="Events Managed" 
             value={stats?.totalEvents || 0} 
-            icon="🎫"
             subtitle="Active events"
-            color="bg-gradient-to-br from-indigo-400 to-indigo-600 text-white"
           />
           <StatCard 
             label="Active Staff" 
             value={stats?.totalStaff || 0} 
-            icon="👥"
             subtitle="Team members"
-            color="bg-gradient-to-br from-green-400 to-green-600 text-white"
           />
           <StatCard 
             label="Total Scanned" 
             value={stats?.totalScanned || 0} 
-            icon="📊"
             subtitle="All time entries"
-            color="bg-gradient-to-br from-blue-400 to-blue-600 text-white"
           />
           <StatCard 
             label="Today's Scans" 
             value={stats?.todayScanned || 0} 
-            icon="✅"
             subtitle="Entries today"
-            color="bg-gradient-to-br from-orange-400 to-orange-600 text-white"
           />
         </div>
 
@@ -91,7 +83,7 @@ export default function StaffAdminDashboard() {
               to="/staff/scanner" 
               className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium transition-colors flex items-center gap-2"
             >
-              <span>📱</span> Open Scanner
+              Open Scanner
             </Link>
             <Link 
               to="/staff-admin/team" 
@@ -183,7 +175,7 @@ export default function StaffAdminDashboard() {
                     <div className="flex-1">
                       <h4 className="font-semibold text-gray-900">{event.title}</h4>
                       <div className="mt-1 space-y-1 text-sm text-gray-600">
-                        <p>📅 {new Date(event.date).toLocaleDateString('en-US', { 
+                        <p>{new Date(event.date).toLocaleDateString('en-US', {
                           weekday: 'short', 
                           year: 'numeric', 
                           month: 'short', 
@@ -191,7 +183,7 @@ export default function StaffAdminDashboard() {
                           hour: '2-digit',
                           minute: '2-digit'
                         })}</p>
-                        <p>📍 {event.location} {event.venue && `• ${event.venue}`}</p>
+                        <p>{event.location} {event.venue && `• ${event.venue}`}</p>
                       </div>
                     </div>
                     <div className="ml-4 text-right">
@@ -212,14 +204,11 @@ export default function StaffAdminDashboard() {
   )
 }
 
-function StatCard({ label, value, icon, subtitle, color }) {
+function StatCard({ label, value, subtitle }) {
   return (
     <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow">
       <div className="flex items-center justify-between mb-3">
         <span className="text-sm font-medium text-gray-500 uppercase tracking-wide">{label}</span>
-        <div className={`${color} w-10 h-10 rounded-lg flex items-center justify-center text-xl shadow-sm`}>
-          {icon}
-        </div>
       </div>
       <div className="text-3xl font-bold text-gray-900">
         {value}

@@ -16,7 +16,6 @@ const EventAdminFeatureGuard = ({ children, requiredFeature, eventId }) => {
     try {
       const response = await api.get(`/event-requests/${eventId}/enabled-features`)
       const enabledFeatures = response.data.enabledFeatures || {}
-      
       setFeatures(enabledFeatures)
       setHasAccess(enabledFeatures[requiredFeature] === true)
     } catch (error) {
@@ -40,13 +39,11 @@ const EventAdminFeatureGuard = ({ children, requiredFeature, eventId }) => {
       <div className="min-h-screen bg-gradient-to-br from-yellow-50 to-orange-50 flex items-center justify-center p-4">
         <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-md text-center border-2 border-yellow-300">
           <div className="bg-gradient-to-br from-yellow-100 to-orange-100 rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-6">
-            <div className="text-5xl">🔒</div>
           </div>
           <h2 className="text-2xl font-bold text-gray-900 mb-3">Feature Not Available</h2>
           <p className="text-gray-700 mb-6">
             The "<strong>{requiredFeature}</strong>" feature is not enabled for your event.
           </p>
-          
           <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6 text-left">
             <p className="text-sm font-semibold text-gray-900 mb-3 flex items-center gap-2">
               <svg className="w-4 h-4 text-yellow-600" fill="currentColor" viewBox="0 0 20 20">

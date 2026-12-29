@@ -170,13 +170,12 @@ export default function SuperAdminExport() {
     }
   }
 
-  const ExportCard = ({ type, title, description, icon }) => (
+  const ExportCard = ({ type, title, description }) => (
     <motion.div
       whileHover={{ translateY: -4 }}
       onClick={() => handleOpenExport(type)}
       className="bg-white rounded-lg p-6 shadow-sm hover:shadow-md cursor-pointer transition-all border border-gray-100"
     >
-      <div className="text-4xl mb-3">{icon}</div>
       <h3 className="font-bold text-gray-900 mb-2">{title}</h3>
       <p className="text-sm text-gray-600 mb-4">{description}</p>
       <button className="px-4 py-2 bg-purple-100 text-purple-600 rounded-lg text-sm font-semibold hover:bg-purple-200 transition">
@@ -194,21 +193,18 @@ export default function SuperAdminExport() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <ExportCard
           type="users"
-          title="👥 Users"
+          title="Users"
           description="Export all user accounts, roles, and activity data"
-          icon="👥"
         />
         <ExportCard
           type="events"
-          title="📅 Events"
+          title="Events"
           description="Export all events with details and availability"
-          icon="📅"
         />
         <ExportCard
           type="bookings"
-          title="🎫 Bookings"
+          title="Bookings"
           description="Export booking transactions and payment records"
-          icon="🎫"
         />
       </div>
 
@@ -218,7 +214,7 @@ export default function SuperAdminExport() {
         animate={{ opacity: 1, y: 0 }}
         className="bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-200 rounded-lg p-6 mb-8"
       >
-        <h3 className="font-bold text-gray-900 mb-3">📋 Export Features</h3>
+        <h3 className="font-bold text-gray-900 mb-3">Export Features</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm text-gray-700">
           <div className="flex items-start gap-2">
             <span className="text-green-600 font-bold mt-0.5">✓</span>
@@ -252,22 +248,18 @@ export default function SuperAdminExport() {
         <h2 className="text-xl font-bold text-gray-900 mb-4">Common Use Cases</h2>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div className="bg-white rounded-lg p-4 text-center">
-            <div className="text-3xl mb-2">📊</div>
             <h4 className="font-semibold text-gray-900 mb-1">Analytics</h4>
             <p className="text-xs text-gray-600">Analyze trends and patterns</p>
           </div>
           <div className="bg-white rounded-lg p-4 text-center">
-            <div className="text-3xl mb-2">🔄</div>
             <h4 className="font-semibold text-gray-900 mb-1">Migration</h4>
             <p className="text-xs text-gray-600">Transfer to another system</p>
           </div>
           <div className="bg-white rounded-lg p-4 text-center">
-            <div className="text-3xl mb-2">💾</div>
             <h4 className="font-semibold text-gray-900 mb-1">Backup</h4>
             <p className="text-xs text-gray-600">Create data backups safely</p>
           </div>
           <div className="bg-white rounded-lg p-4 text-center">
-            <div className="text-3xl mb-2">📑</div>
             <h4 className="font-semibold text-gray-900 mb-1">Reporting</h4>
             <p className="text-xs text-gray-600">Generate custom reports</p>
           </div>

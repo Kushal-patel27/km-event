@@ -132,7 +132,6 @@ export default function WaitlistAnalytics() {
               acc[s.status] = s.count;
               return acc;
             }, {});
-            
             return (
               <div key={item._id} className="border-l-4 border-indigo-500 pl-4">
                 <div className="flex justify-between items-center mb-2">
@@ -140,10 +139,10 @@ export default function WaitlistAnalytics() {
                   <span className="text-sm text-gray-600">Total: {item.total}</span>
                 </div>
                 <div className="flex gap-4 text-sm">
-                  <span className="text-yellow-600">⏳ Waiting: {stats.waiting || 0}</span>
-                  <span className="text-blue-600">🔔 Notified: {stats.notified || 0}</span>
-                  <span className="text-green-600">✅ Converted: {stats.converted || 0}</span>
-                  <span className="text-red-600">⏰ Expired: {stats.expired || 0}</span>
+                  <span className="text-yellow-600">Waiting: {stats.waiting || 0}</span>
+                  <span className="text-blue-600">Notified: {stats.notified || 0}</span>
+                  <span className="text-green-600">Converted: {stats.converted || 0}</span>
+                  <span className="text-red-600">Expired: {stats.expired || 0}</span>
                 </div>
               </div>
             );

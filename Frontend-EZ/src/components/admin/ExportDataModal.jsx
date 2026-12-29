@@ -106,9 +106,9 @@ export default function ExportDataModal({ isOpen, onClose, onExport, title = 'Ex
                 <label className="block text-sm font-semibold text-gray-700 mb-3">Export Format</label>
                 <div className="grid grid-cols-3 gap-3">
                   {[
-                    { value: 'csv', icon: '📄', label: 'CSV', desc: 'Comma-separated values' },
-                    { value: 'xlsx', icon: '📊', label: 'Excel', desc: 'Microsoft Excel format' },
-                    { value: 'pdf', icon: '📑', label: 'PDF', desc: 'Portable document' }
+                    { value: 'csv', label: 'CSV', desc: 'Comma-separated values' },
+                    { value: 'xlsx', label: 'Excel', desc: 'Microsoft Excel format' },
+                    { value: 'pdf', label: 'PDF', desc: 'Portable document' }
                   ].map(option => (
                     <button
                       key={option.value}
@@ -119,7 +119,6 @@ export default function ExportDataModal({ isOpen, onClose, onExport, title = 'Ex
                           : 'border-gray-200 hover:border-gray-300 hover:bg-gray-50'
                       }`}
                     >
-                      <div className="text-3xl mb-2">{option.icon}</div>
                       <div className="font-semibold text-gray-900">{option.label}</div>
                       <div className="text-xs text-gray-500 mt-1">{option.desc}</div>
                     </button>

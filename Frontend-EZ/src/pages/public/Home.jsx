@@ -683,143 +683,50 @@ export default function Home() {
       </motion.section>
 
       {/* ================= CTA FOR ORGANIZERS ================= */}
-      <motion.section
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.8 }}
-        className="py-24 bg-black relative overflow-hidden"
-      >
-        <div className="absolute inset-0 opacity-30">
-          <div className="absolute top-1/2 left-1/4 w-96 h-96 bg-blue-600 rounded-full blur-3xl"></div>
-          <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-indigo-600 rounded-full blur-3xl"></div>
-        </div>
-
-        <div className="relative z-10 px-6 lg:px-12 max-w-6xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            {/* Left: Content */}
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-            >
-              <p className="text-xs md:text-sm uppercase tracking-[0.3em] text-blue-400 font-semibold mb-4">For Organizers</p>
-              <h2 className="text-4xl md:text-5xl font-extrabold text-white drop-shadow-lg mb-6">
-                Ready to Host Your <span className="bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent">Next Event?</span>
+      <section aria-labelledby="organizer-title" className="bg-black text-white">
+        <div className="max-w-6xl mx-auto px-6 lg:px-12">
+          <div className="grid gap-10 border-y border-neutral-800 py-14 md:grid-cols-2 md:gap-12 lg:gap-20 lg:py-20">
+            <div>
+              <h2 id="organizer-title" className="text-4xl lg:text-5xl font-semibold tracking-tight leading-tight">
+                Host your event with K&amp;M
               </h2>
-              
-              <p className="text-lg text-gray-300 mb-8 leading-relaxed">
-                Launch your event on K&M Events and reach thousands of enthusiasts. We handle ticketing, QR codes, payments, and support—so you can focus on creating amazing experiences.
+              <p className="mt-5 max-w-md text-base leading-7 text-neutral-300">
+                Submit your event for review. Once approved, you can sell tickets
+                with no upfront fees and manage check-in from the scanner app.
               </p>
-
-              <div className="space-y-4 mb-8">
-                {[
-                  '🎟️ Instant ticket sales with no upfront fees',
-                  '📊 Real-time analytics and attendance tracking',
-                  '💳 Flexible payment options (cards, UPI, wallets)',
-                  '📱 QR-based entry & scanner app included',
-                ].map((feature, idx) => (
-                  <motion.div
-                    key={idx}
-                    initial={{ opacity: 0, x: -20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.5, delay: idx * 0.1 }}
-                    className="flex items-center gap-3 text-gray-200"
-                  >
-                    <div className="w-2 h-2 rounded-full bg-blue-400 flex-shrink-0"></div>
-                    <span>{feature}</span>
-                  </motion.div>
-                ))}
-              </div>
-
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.6, delay: 0.4 }}
-                className="flex flex-col sm:flex-row gap-4"
-              >
+              <div className="mt-8 flex flex-wrap items-center gap-5 sm:gap-7">
                 <Link
                   to="/create-event"
-                  className="px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 rounded-xl text-lg font-bold text-white shadow-lg hover:shadow-blue-500/50 transform hover:scale-105 transition-all duration-300 text-center"
+                  className="inline-flex min-h-[48px] items-center rounded-md bg-white px-5 font-semibold text-black hover:bg-neutral-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
                 >
-                  Submit Your Event
+                  Submit your event
                 </Link>
                 <Link
                   to="/for-organizers"
-                  className="px-8 py-4 border-2 border-blue-400/50 rounded-xl text-lg font-semibold text-blue-300 hover:bg-blue-500/10 hover:border-blue-400 text-center backdrop-blur-sm transition-all duration-300"
+                  className="inline-flex min-h-[48px] items-center font-semibold text-neutral-200 underline underline-offset-4 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
                 >
-                  Learn More
+                  Compare plans
                 </Link>
-              </motion.div>
-            </motion.div>
-
-            {/* Right: Visual */}
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="relative"
-            >
-              <div className="relative rounded-2xl overflow-hidden border border-blue-500/30 bg-gradient-to-br from-blue-900/20 to-indigo-900/20 p-8 backdrop-blur-sm">
-                <div className="absolute inset-0 bg-gradient-to-br from-blue-600/10 via-transparent to-indigo-600/10"></div>
-                
-                <div className="relative z-10 space-y-6">
-                  <motion.div
-                    animate={{ y: [0, -10, 0] }}
-                    transition={{ duration: 3, repeat: Infinity }}
-                    className="p-6 rounded-xl bg-gradient-to-br from-blue-500/20 to-indigo-500/20 border border-blue-400/30"
-                  >
-                    <div className="flex items-center gap-3 mb-3">
-                      <span className="text-2xl">🎯</span>
-                      <h3 className="font-bold text-white">4 Plans to Choose From</h3>
-                    </div>
-                    <p className="text-sm text-gray-300">Basic • Standard • Professional • Enterprise</p>
-                  </motion.div>
-
-                  <motion.div
-                    animate={{ y: [0, 10, 0] }}
-                    transition={{ duration: 3, repeat: Infinity, delay: 0.5 }}
-                    className="p-6 rounded-xl bg-gradient-to-br from-indigo-500/20 to-purple-500/20 border border-indigo-400/30"
-                  >
-                    <div className="flex items-center gap-3 mb-3">
-                      <span className="text-2xl">⚡</span>
-                      <h3 className="font-bold text-white">Go Live in Minutes</h3>
-                    </div>
-                    <p className="text-sm text-gray-300">Submit once, get approved by our team</p>
-                  </motion.div>
-
-                  <motion.div
-                    animate={{ y: [0, -10, 0] }}
-                    transition={{ duration: 3, repeat: Infinity, delay: 1 }}
-                    className="p-6 rounded-xl bg-gradient-to-br from-cyan-500/20 to-blue-500/20 border border-cyan-400/30"
-                  >
-                    <div className="flex items-center gap-3 mb-3">
-                      <span className="text-2xl">🎁</span>
-                      <h3 className="font-bold text-white">Feature-Rich Platform</h3>
-                    </div>
-                    <p className="text-sm text-gray-300">Ticketing, analytics, email notifications & more</p>
-                  </motion.div>
-                </div>
               </div>
+            </div>
 
-              {/* Floating badge */}
-              <motion.div
-                animate={{ scale: [1, 1.05, 1] }}
-                transition={{ duration: 2, repeat: Infinity }}
-                className="absolute -top-4 -right-4 px-6 py-3 bg-gradient-to-r from-yellow-400 to-orange-400 rounded-full font-bold text-black text-sm shadow-lg"
-              >
-                ✨ New Feature
-              </motion.div>
-            </motion.div>
+            <dl className="divide-y divide-neutral-800">
+              {[
+                ['Four organizer plans', 'Basic, Standard, Professional and Enterprise'],
+                ['Ticket payments', 'Accept cards, UPI and wallets.'],
+                ['Guest communication', 'Send email notifications to ticket holders.'],
+                ['Entry and attendance', 'Scan QR tickets and track attendance in real time.'],
+              ].map(([title, description]) => (
+                <div key={title} className="py-5 first:pt-0 last:pb-0">
+                  <dt className="text-lg font-semibold">{title}</dt>
+                  <dd className="mt-1 text-base leading-6 text-neutral-400">{description}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
-      </motion.section>
+      </section>
 
-      
       {/* ================= TESTIMONIALS ================= */}
       <motion.section
         initial={{ opacity: 0, y: 20 }}

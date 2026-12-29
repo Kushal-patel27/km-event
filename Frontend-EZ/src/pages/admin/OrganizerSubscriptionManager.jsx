@@ -39,7 +39,6 @@ export default function OrganizerSubscriptionManager() {
       console.log('Skipping fetch - no auth token')
       return
     }
-    
     try {
       setLoading(true)
       const [subsRes, plansRes, usersRes] = await Promise.all([
@@ -99,7 +98,7 @@ export default function OrganizerSubscriptionManager() {
         <div className="mb-4 p-6 bg-yellow-100 border-2 border-yellow-400 rounded-lg">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-lg font-bold text-yellow-800 mb-2">🔒 Authentication Required</h3>
+              <h3 className="text-lg font-bold text-yellow-800 mb-2">Authentication Required</h3>
               <p className="text-yellow-700">You must be logged in as an admin to manage organizer subscriptions.</p>
             </div>
             <button

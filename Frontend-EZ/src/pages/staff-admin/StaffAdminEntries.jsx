@@ -25,7 +25,6 @@ export default function StaffAdminEntries() {
       const interval = setInterval(() => {
         fetchEntries()
       }, 1000)
-      
       return () => clearInterval(interval)
     }
   }, [selectedEvent])
@@ -116,7 +115,6 @@ export default function StaffAdminEntries() {
                   <p className="text-3xl font-bold">{entries.length}</p>
                   <p className="text-xs opacity-80">All time entries</p>
                 </div>
-                <span className="text-2xl" role="img" aria-label="chart">📊</span>
               </div>
             </div>
             <div className="p-4 rounded-lg bg-gradient-to-br from-green-500 to-green-600 text-white shadow-sm">
@@ -126,7 +124,6 @@ export default function StaffAdminEntries() {
                   <p className="text-3xl font-bold">{todayScans}</p>
                   <p className="text-xs opacity-80">Entries today</p>
                 </div>
-                <span className="text-2xl" role="img" aria-label="check">✅</span>
               </div>
             </div>
           </div>

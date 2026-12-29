@@ -82,26 +82,18 @@ export default function EventAdminDashboard(){
           <StatCard 
             label="My Events" 
             value={stats.totalEvents || 0} 
-            icon="🎫"
-            color="bg-gradient-to-br from-blue-400 to-blue-600 text-white"
           />
           <StatCard 
             label="Total Bookings" 
             value={stats.totalBookings || 0} 
-            icon="📋"
-            color="bg-gradient-to-br from-green-400 to-green-600 text-white"
           />
           <StatCard 
             label="Confirmed" 
             value={stats.confirmedBookings || 0} 
-            icon="✅"
-            color="bg-gradient-to-br from-purple-400 to-purple-600 text-white"
           />
           <StatCard 
             label="Revenue" 
             value={formatINR(stats.totalRevenue || 0)} 
-            icon="💰"
-            color="bg-gradient-to-br from-yellow-400 to-yellow-600 text-white"
           />
         </div>
 
@@ -215,16 +207,12 @@ export default function EventAdminDashboard(){
   )
 }
 
-function StatCard({ label, value, icon, color }){
+function StatCard({ label, value }){
   const isRevenue = label === 'Revenue';
-  
   return (
     <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-shadow">
       <div className="flex items-center justify-between mb-3 gap-3">
         <span className="text-sm font-medium text-gray-500 uppercase tracking-wide">{label}</span>
-        <div className={`${color} w-10 h-10 rounded-lg flex items-center justify-center text-xl shadow-sm`}>
-          {icon}
-        </div>
       </div>
       <div className="min-w-0 w-full">
         <div className={`font-bold text-gray-900 leading-tight whitespace-nowrap tabular-nums tracking-tight ${
@@ -262,7 +250,6 @@ function StatusBadge({ status }) {
     pending: 'bg-yellow-100 text-yellow-700',
     cancelled: 'bg-red-100 text-red-700',
   };
-  
   return (
     <span className={`px-2 py-1 rounded-full text-xs font-medium ${colors[status] || 'bg-gray-100 text-gray-700'}`}>
       {status}

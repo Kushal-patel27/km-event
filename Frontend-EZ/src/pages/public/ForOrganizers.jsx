@@ -11,7 +11,7 @@ export default function ForOrganizers() {
   const [plans, setPlans] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  const [selectedPlanId, setSelectedPlanId] = useState(null)
+  const comparison = React.useRef(null)
 
 
   useEffect(() => {
@@ -87,14 +87,14 @@ export default function ForOrganizers() {
     }
   }
 
-  const getCommissionLabel = (plan) => {
+  const commissionValue = (plan) => {
     if (plan.commissionPercentage !== undefined && plan.commissionPercentage !== null) {
-      return `Commission ${plan.commissionPercentage}%`
+      return `${plan.commissionPercentage}%`
     }
     if (plan.features?.commission?.description) {
       return plan.features.commission.description
     }
-    return null
+    return '—'
   }
 
   const fetchPlans = async ({ silent = false } = {}) => {
@@ -395,230 +395,98 @@ export default function ForOrganizers() {
       </section>
 
       {/* Pricing Plans Section */}
-      <section className={`py-20 ${isDarkMode ? 'bg-black' : 'bg-white'}`}>
-        <div className="px-6 lg:px-12 max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-            className="text-center mb-16"
-          >
-            <h2 className={`text-3xl md:text-5xl font-extrabold mb-4 drop-shadow-lg ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
-              Pricing Plans
-            </h2>
-            <p className={`text-sm sm:text-base md:text-lg ${isDarkMode ? 'text-gray-300' : 'text-gray-600'} max-w-2xl mx-auto mb-4 sm:mb-6`}>
-              Choose the perfect plan for your event size and needs
-            </p>
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={() => setSelectedPlanId('comparison')}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white shadow-lg hover:shadow-xl transition-all duration-300"
+      <section aria-labelledby="pricing-title" className={`py-16 lg:py-20 ${isDarkMode ? 'bg-black text-white' : 'bg-white text-neutral-950'}`}>
+        <div className="max-w-7xl mx-auto px-6 lg:px-12">
+          <div className="flex flex-wrap items-end justify-between gap-6 mb-10">
+            <div>
+              <h2 id="pricing-title" className="text-4xl font-semibold tracking-tight">Organizer pricing</h2>
+              <p className="mt-3 opacity-75">Compare monthly fees, ticket commissions and event limits.</p>
+            </div>
+            <button
+              onClick={() => comparison.current.showModal()}
+              aria-haspopup="dialog"
+              disabled={!plans.length}
+              className="rounded-md border border-current px-5 py-3 font-semibold hover:underline focus-visible:outline-offset-4 disabled:opacity-50"
             >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-              </svg>
-              Compare All Plans
-            </motion.button>
-          </motion.div>
-
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {plans.map((plan, idx) => {
-              // Determine if this is the "most popular" plan
-              const isPopular = plan.mostPopular === true
-              
-              // Get enabled features
-              const enabledFeatures = plan.features 
-                ? Object.entries(plan.features)
-                    .filter(([_, feature]) => feature.enabled)
-                    .map(([key, feature]) => ({
-                      name: key,
-                      description: feature.description || key
-                    }))
-                : []
-
-              // Generate color gradient based on plan name
-              const colorMap = {
-                'Basic': 'from-blue-500 to-cyan-500',
-                'Standard': 'from-purple-500 to-pink-500',
-                'Professional': 'from-orange-500 to-red-500',
-                'Enterprise': 'from-emerald-500 to-teal-500'
-              }
-              const color = colorMap[plan.name] || 'from-gray-500 to-gray-600'
-              const displayPrice = plan.monthlyFee || 0
-              const displayUnit = plan.monthlyFee ? '/month' : '/event'
-              const commissionLabel = getCommissionLabel(plan)
-
-              return (
-                <motion.div
-                  key={plan._id || idx}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.6, delay: idx * 0.1 }}
-                  className={`relative rounded-2xl transition-all duration-300 overflow-visible group h-full cursor-pointer ${
-                    isPopular
-                      ? 'hover:-translate-y-3 hover:shadow-2xl hover:shadow-purple-500/50'
-                      : 'hover:-translate-y-2 hover:shadow-xl'
-                  } ${
-                    isPopular
-                      ? isDarkMode
-                        ? 'bg-black border-2 border-purple-400/60 shadow-2xl shadow-purple-500/40 ring-2 ring-purple-500/20'
-                        : 'bg-white border-2 border-purple-400 shadow-2xl shadow-purple-300/40 ring-2 ring-purple-500/10'
-                      : isDarkMode
-                      ? 'bg-black border border-white/10'
-                      : 'bg-white border border-gray-300 shadow-md'
-                  }`}
-                >
-                  {/* Animated background effect for popular plan */}
-                  {isPopular && (
-                    <div className="absolute inset-0 bg-gradient-to-r from-purple-500/0 via-pink-500/10 to-purple-500/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-                  )}
-
-                  {/* Popular Badge */}
-                  {isPopular && (
-                    <div className="absolute -top-4 left-1/2 -translate-x-1/2 z-30">
-                      <motion.div
-                        animate={{ y: [0, -4, 0] }}
-                        transition={{ duration: 2.5, repeat: Infinity }}
-                        className="px-4 py-2 bg-gradient-to-r from-purple-500 via-pink-500 to-purple-500 rounded-full text-white text-xs font-bold shadow-lg border-2 border-white/40 whitespace-nowrap"
-                      >
-                        ⭐ Most Popular
-                      </motion.div>
-                    </div>
-                  )}
-
-                  <div className={`p-6 relative z-10 h-full flex flex-col justify-between ${isPopular ? 'pt-8' : ''}`}>
-                    <div className="flex-1">
-                      {/* Plan Name */}
-                      <div className={`mb-3 text-base font-semibold bg-gradient-to-r ${color} bg-clip-text text-transparent`}>
-                        {plan.displayName || plan.name}
-                      </div>
-
-                      {/* Pricing Section */}
-                      <div className={`mb-3 pb-3 border-b ${isDarkMode ? 'border-white/10' : 'border-purple-100'}`}>
-                        <div className="flex items-baseline gap-1">
-                        {displayPrice === 0 ? (
-                          <div>
-                            <span className={`text-3xl font-extrabold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
-                              Custom
-                            </span>
-                            <p className={`text-xs ${isDarkMode ? 'text-gray-400' : 'text-gray-600'} mt-1`}>Get in touch for pricing</p>
-                          </div>
-                        ) : (
-                          <div>
-                            <div className="flex items-baseline gap-1">
-                              <span className={`text-2xl sm:text-3xl font-extrabold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
-                                {formatCurrency(displayPrice)}
-                              </span>
-                              <span className={`text-xs font-medium ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>
-                                {displayUnit}
-                              </span>
-                            </div>
-                            {isPopular && (
-                              <p className={`text-xs ${isDarkMode ? 'text-pink-300' : 'text-pink-600'} font-semibold mt-1`}>
-                                Best Value
-                              </p>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                      {commissionLabel && (
-                        <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-3 ${
-                          isDarkMode
-                            ? 'bg-white/10 text-blue-200 border border-white/10'
-                            : 'bg-blue-50 text-blue-700 border border-blue-100'
-                        }`}>
-                          {commissionLabel}
-                        </div>
-                      )}
-
-                      {/* Description */}
-                      <p className={`text-xs mb-3 ${isDarkMode ? 'text-gray-300' : 'text-gray-600'}`}>
-                        {plan.description}
-                      </p>
-
-                      {/* Features */}
-                      <div className="mb-3">
-                      <p className={`text-xs font-semibold uppercase tracking-wide mb-2 ${
-                        isDarkMode ? 'text-gray-400' : 'text-gray-700'
-                      }`}>
-                        ✨ Features
-                      </p>
-                      <ul className="space-y-2">
-                        {enabledFeatures.slice(0, isPopular ? 9 : 8).map((feature, fIdx) => (
-                          <li key={fIdx} className="flex items-start gap-2">
-                            <svg className={`w-4 h-4 flex-shrink-0 mt-0.5 ${
-                              isPopular 
-                                ? isDarkMode ? 'text-pink-400' : 'text-pink-500'
-                                : 'text-green-500'
-                            }`} fill="currentColor" viewBox="0 0 20 20">
-                              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                            </svg>
-                            <span className={`text-xs ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>
-                              {feature.name.charAt(0).toUpperCase() + feature.name.slice(1).replace(/([A-Z])/g, ' $1')}
-                            </span>
-                          </li>
-                        ))}
-                        {enabledFeatures.length > (isPopular ? 9 : 8) && (
-                          <li 
-                            onClick={() => setSelectedPlanId(plan._id || idx)}
-                            className={`text-xs font-semibold pt-1 cursor-pointer hover:underline ${
-                              isDarkMode ? 'text-purple-300 hover:text-purple-200' : 'text-purple-600 hover:text-purple-700'
-                            }`}>
-                            +{enabledFeatures.length - (isPopular ? 9 : 8)} more
-                          </li>
-                        )}
-                      </ul>
-                    </div>
-
-                    {/* Limits */}
-                    {plan.limits && Object.keys(plan.limits).length > 0 && (
-                      <div className={`mb-4 pb-3 border-t text-xs space-y-1 ${isDarkMode ? 'border-white/10 text-gray-400' : 'border-purple-100 text-gray-600'}`}>
-                        {plan.limits.eventsPerMonth && (
-                          <li className="flex items-center justify-between list-none">
-                            <span>Events/mo:</span>
-                            <span className="font-semibold">{plan.limits.eventsPerMonth === 999 ? '∞' : plan.limits.eventsPerMonth}</span>
-                          </li>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* CTA Button Section */}
-                  <div className="mt-auto space-y-2">
-                    <Link
-                      to="/create-event"
-                      className={`block w-full py-3 rounded-lg text-center font-bold text-sm transition-all duration-300 ${
-                        isPopular
-                          ? isDarkMode
-                            ? 'bg-gradient-to-r from-purple-500 via-pink-500 to-purple-500 hover:from-purple-600 hover:via-pink-600 hover:to-purple-600 text-white shadow-lg hover:shadow-xl'
-                            : 'bg-gradient-to-r from-purple-600 via-pink-600 to-purple-600 hover:from-purple-700 hover:via-pink-700 hover:to-purple-700 text-white shadow-lg hover:shadow-xl'
-                          : isDarkMode
-                          ? 'bg-white/10 hover:bg-white/20 text-white border border-white/20'
-                          : 'bg-gray-100 hover:bg-gray-200 text-gray-900'
-                      }`}
-                    >
-                      Get Started
-                    </Link>
-
-                    {/* Optional recommendation text */}
-                    {isPopular && (
-                      <p className={`text-xs text-center font-semibold ${
-                        isDarkMode ? 'text-purple-300' : 'text-purple-600'
-                      }`}>
-                        Most teams choose this plan
-                      </p>
-                    )}
-                  </div>
-                  </div>
-                </motion.div>
-              )
-            })}
+              Compare all plans
+            </button>
           </div>
+
+          <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+            {plans.map((plan) => (
+              <article key={plan._id || plan.name} className="flex flex-col border-t border-current pt-6">
+                <h3 className="text-xl font-semibold">{plan.displayName || plan.name}</h3>
+                <p className="mt-4 text-3xl font-semibold tracking-tight tabular-nums">
+                  {plan.monthlyFee ? formatCurrency(plan.monthlyFee) : 'Custom'}
+                </p>
+                <p className="text-sm opacity-75">{plan.monthlyFee ? 'Per month' : 'Get in touch for pricing'}</p>
+                <dl className={`my-5 border-y py-4 text-sm space-y-2 ${isDarkMode ? 'border-neutral-800' : 'border-neutral-200'}`}>
+                  <div className="flex justify-between">
+                    <dt>Commission</dt>
+                    <dd>{commissionValue(plan)}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt>Events per month</dt>
+                    <dd>{eventLimit(plan)}</dd>
+                  </div>
+                </dl>
+                <p className="text-sm leading-6 opacity-75">{plan.description}</p>
+                <ul className="my-5 list-disc pl-4 text-sm space-y-2 marker:text-neutral-500">
+                  {Object.keys(plan.features || {}).filter(key => plan.features[key]?.enabled && key !== 'commission').map(key => (
+                    <li key={key}>{featureLabel(key)}</li>
+                  ))}
+                </ul>
+                <Link
+                  to="/create-event"
+                  className={`mt-auto rounded-md py-3 text-center font-semibold focus-visible:outline-offset-4 ${isDarkMode ? 'bg-white text-black hover:bg-neutral-200' : 'bg-black text-white hover:bg-neutral-800'}`}
+                >
+                  Get started
+                </Link>
+              </article>
+            ))}
+          </div>
+
+          <dialog ref={comparison} aria-labelledby="comparison-title"
+            className={`m-auto w-11/12 max-w-5xl rounded-lg p-6 backdrop:bg-black/70 ${isDarkMode ? 'bg-neutral-950 text-white' : 'bg-white text-black'}`}
+            onClick={event => {
+              if (event.target !== event.currentTarget) return
+              const { left, right, top, bottom } = event.currentTarget.getBoundingClientRect()
+              if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
+                event.currentTarget.close()
+              }
+            }}
+          >
+            <div className="flex items-center justify-between gap-4 mb-5">
+              <h3 id="comparison-title" className="text-2xl font-semibold">Plan comparison</h3>
+              <button className="py-3 underline underline-offset-4 hover:opacity-75" onClick={() => comparison.current.close()}>Close</button>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-left whitespace-nowrap tabular-nums">
+                <thead>
+                  <tr>
+                    <th scope="col" className="py-4 pr-6">Plan</th>
+                    {plans.map(plan => <th scope="col" className="px-4" key={plan.name}>{plan.displayName || plan.name}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    ['Monthly fee', plan => plan.monthlyFee ? formatCurrency(plan.monthlyFee) : 'Custom'],
+                    ['Commission', commissionValue],
+                    ['Events per month', eventLimit],
+                    ...Array.from(new Set(plans.flatMap(plan => Object.keys(plan.features || {}))))
+                      .filter(key => key !== 'commission')
+                      .map(key => [featureLabel(key), plan => plan.features?.[key]?.enabled ? 'Yes' : 'No']),
+                  ].map(([label, value]) => (
+                    <tr key={label} className={`border-t ${isDarkMode ? 'border-neutral-800' : 'border-neutral-200'}`}>
+                      <th scope="row" className="py-3 pr-6 font-medium">{label}</th>
+                      {plans.map(plan => <td className="px-4" key={plan.name}>{value(plan)}</td>)}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <Link className="inline-block mt-6 py-3 font-semibold underline underline-offset-4 hover:opacity-75" to="/create-event">Get started</Link>
+          </dialog>
         </div>
       </section>
 
@@ -710,153 +578,16 @@ export default function ForOrganizers() {
         </div>
       </section>
 
-      {/* Plan Comparison Modal */}
-      {selectedPlanId && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={() => setSelectedPlanId(null)}
-          className="fixed inset-0 bg-black/60 z-40 flex items-center justify-center p-4"
-        >
-          <motion.div
-            initial={{ scale: 0.95, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.95, opacity: 0 }}
-            onClick={(e) => e.stopPropagation()}
-            className={`${isDarkMode ? 'bg-gray-800 border border-gray-700' : 'bg-white border border-gray-200'} rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] overflow-y-auto`}
-          >
-            {/* Modal Header */}
-            <div className={`sticky top-0 flex items-center justify-between p-6 border-b ${isDarkMode ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-white'}`}>
-              <h2 className={`text-2xl font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
-                Plan Comparison
-              </h2>
-              <button
-                onClick={() => setSelectedPlanId(null)}
-                className={`text-2xl hover:opacity-70 transition-opacity ${isDarkMode ? 'text-gray-400 hover:text-gray-300' : 'text-gray-500 hover:text-gray-700'}`}
-              >
-                ×
-              </button>
-            </div>
-
-            {/* Modal Content - Comparison Table */}
-            <div className="p-6 overflow-x-auto">
-              <table className={`w-full text-sm ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>
-                <thead>
-                  <tr className={`border-b-2 ${isDarkMode ? 'border-gray-700' : 'border-gray-200'}`}>
-                    <th className={`text-left py-3 px-4 font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>Features</th>
-                    {plans.map((plan, idx) => {
-                      const commissionLabel = getCommissionLabel(plan)
-                      return (
-                        <th key={idx} className={`py-3 px-4 text-center font-bold min-w-32 ${
-                          selectedPlanId === 'comparison' || (plan._id || idx) === selectedPlanId
-                            ? isDarkMode 
-                              ? 'bg-purple-900/40 text-purple-300' 
-                              : 'bg-purple-50 text-purple-600'
-                            : isDarkMode ? 'text-white' : 'text-gray-900'
-                        }`}>
-                          <div className="font-bold text-base">{plan.displayName || plan.name}</div>
-                          <div className={`text-lg font-extrabold mt-1 ${
-                            isDarkMode ? 'text-purple-300' : 'text-purple-600'
-                          }`}>{formatCurrency(plan.monthlyFee || 0)}<span className="text-sm">/month</span></div>
-                          {commissionLabel && (
-                            <div className={`text-xs mt-1 font-semibold ${
-                              isDarkMode ? 'text-purple-200' : 'text-purple-700'
-                            }`}>
-                              {commissionLabel}
-                            </div>
-                          )}
-                        </th>
-                      )
-                    })}
-                  </tr>
-                </thead>
-                <tbody>
-                  {/* Features Section */}
-                  <tr className={`border-b ${isDarkMode ? 'border-gray-700' : 'border-gray-200'}`}>
-                    <td colSpan={plans.length + 1} className={`py-3 px-4 font-bold ${isDarkMode ? 'text-purple-300' : 'text-purple-600'}`}>
-                      ✨ Features
-                    </td>
-                  </tr>
-                  
-                  {/* Get all unique features */}
-                  {Array.from(new Set(
-                    plans.flatMap(plan => Object.keys(plan.features || {}))
-                  )).map((featureName) => (
-                    <tr key={featureName} className={`border-b ${isDarkMode ? 'border-gray-700/50' : 'border-gray-100'}`}>
-                      <td className={`py-3 px-4 font-medium ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>
-                        {featureName.charAt(0).toUpperCase() + featureName.slice(1).replace(/([A-Z])/g, ' $1')}
-                      </td>
-                      {plans.map((plan, idx) => (
-                        <td key={idx} className={`py-3 px-4 text-center ${
-                          selectedPlanId === 'comparison' || (plan._id || idx) === selectedPlanId
-                            ? isDarkMode 
-                              ? 'bg-purple-900/20' 
-                              : 'bg-purple-50'
-                            : ''
-                        }`}>
-                          {plan.features && plan.features[featureName]?.enabled ? (
-                            <svg className={`w-5 h-5 mx-auto ${isDarkMode ? 'text-pink-400' : 'text-pink-500'}`} fill="currentColor" viewBox="0 0 20 20">
-                              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-                            </svg>
-                          ) : (
-                            <span className={isDarkMode ? 'text-gray-600' : 'text-gray-300'}>−</span>
-                          )}
-                        </td>
-                      ))}
-                    </tr>
-                  ))}
-
-                  {/* Limits Section */}
-                  <tr className={`border-b ${isDarkMode ? 'border-gray-700' : 'border-gray-200'}`}>
-                    <td colSpan={plans.length + 1} className={`py-3 px-4 font-bold mt-4 ${isDarkMode ? 'text-purple-300' : 'text-purple-600'}`}>
-                      📊 Limits & Quotas
-                    </td>
-                  </tr>
-
-                  {/* Events Per Month */}
-                  <tr className={`border-b ${isDarkMode ? 'border-gray-700/50' : 'border-gray-100'}`}>
-                    <td className={`py-3 px-4 font-medium ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>Events/Month</td>
-                    {plans.map((plan, idx) => (
-                      <td key={idx} className={`py-3 px-4 text-center font-semibold ${
-                        selectedPlanId === 'comparison' || (plan._id || idx) === selectedPlanId
-                          ? isDarkMode 
-                            ? 'bg-purple-900/20' 
-                            : 'bg-purple-50'
-                          : ''
-                      }`}>
-                        {plan.limits?.eventsPerMonth === 999 ? '∞' : plan.limits?.eventsPerMonth || '−'}
-                      </td>
-                    ))}
-                  </tr>
-
-                </tbody>
-              </table>
-            </div>
-
-            {/* Modal Footer */}
-            <div className={`sticky bottom-0 flex justify-end gap-3 p-6 border-t ${isDarkMode ? 'border-gray-700 bg-gray-800' : 'border-gray-200 bg-gray-50'}`}>
-              <button
-                onClick={() => setSelectedPlanId(null)}
-                className={`px-6 py-2 rounded-lg font-semibold transition-colors ${
-                  isDarkMode 
-                    ? 'bg-gray-700 hover:bg-gray-600 text-white' 
-                    : 'bg-gray-200 hover:bg-gray-300 text-gray-900'
-                }`}
-              >
-                Close
-              </button>
-              <Link
-                to="/create-event"
-                onClick={() => setSelectedPlanId(null)}
-                className="px-6 py-2 rounded-lg font-semibold bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white transition-colors"
-              >
-                Get Started
-              </Link>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
     </div>
   )
+}
+
+function eventLimit(plan) {
+  const limit = plan.limits?.eventsPerMonth
+  return limit === 999 ? 'Unlimited' : limit ?? '—'
+}
+
+function featureLabel(key) {
+  const label = key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]/g, ' ').toLowerCase()
+  return (label.charAt(0).toUpperCase() + label.slice(1)).replace(/\bqr check in\b/i, 'QR check-in').replace(/\bemail sms\b/i, 'Email and SMS')
 }

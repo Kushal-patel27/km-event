@@ -118,30 +118,24 @@ export default function AdminDashboard(){
   const handleExport = async (format, filters) => {
     try {
       setError('')
-      
       // Build query params - export events by default
       const params = new URLSearchParams({ format })
-      
       if (filters.startDate) params.append('startDate', filters.startDate)
       if (filters.endDate) params.append('endDate', filters.endDate)
       if (filters.category) params.append('category', filters.category)
       if (filters.status) params.append('status', filters.status)
       if (filters.selectedFields?.length) params.append('selectedFields', filters.selectedFields.join(','))
-      
       // Call export API
       const response = await API.get(`/admin/export/events?${params.toString()}`, {
         responseType: 'blob'
       })
-      
       // Create download link
       const url = window.URL.createObjectURL(new Blob([response.data]))
       const link = document.createElement('a')
       link.href = url
-      
       // Determine file extension
       const ext = format === 'csv' ? 'csv' : format === 'xlsx' ? 'xlsx' : 'pdf'
       link.setAttribute('download', `events-export-${Date.now()}.${ext}`)
-      
       document.body.appendChild(link)
       link.click()
       link.remove()
@@ -198,7 +192,7 @@ export default function AdminDashboard(){
               onClick={() => setShowExportModal(true)}
               className="w-full sm:w-auto px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium"
             >
-              📥 Export Events
+              Export Events
             </button>
           </div>
           {/* KPI Cards */}
@@ -239,7 +233,7 @@ export default function AdminDashboard(){
               onClick={() => setShowComposer(true)}
               className="w-full sm:w-auto px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 font-medium shadow-sm"
             >
-              📧 Push Notification / Send Email
+              Push Notification / Send Email
             </button>
             <a href="/admin/team" className="w-full sm:w-auto px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium text-center">
               Manage Team

@@ -75,7 +75,6 @@ export default function SubscriptionDashboard() {
       console.log('Skipping fetch - no auth token')
       return
     }
-    
     if (!silent) {
       setLoading(true)
     }
@@ -103,35 +102,28 @@ export default function SubscriptionDashboard() {
   const handleExport = async (format, filters) => {
     try {
       setMessage({ type: '', text: '' })
-      
       // Build query params - export subscriptions (organizers)
       const params = new URLSearchParams({ format })
-      
       if (filters.startDate) params.append('startDate', filters.startDate)
       if (filters.endDate) params.append('endDate', filters.endDate)
       if (filters.status) params.append('status', filters.status)
       if (filters.selectedFields?.length) params.append('selectedFields', filters.selectedFields.join(','))
-      
       // For subscriptions, we can use bookings export or create a custom endpoint
       // Using bookings export with subscription context
       const response = await API.get(`/admin/export/bookings?${params.toString()}`, {
         responseType: 'blob'
       })
-      
       // Create download link
       const url = window.URL.createObjectURL(new Blob([response.data]))
       const link = document.createElement('a')
       link.href = url
-      
       // Determine file extension
       const ext = format === 'csv' ? 'csv' : format === 'xlsx' ? 'xlsx' : 'pdf'
       link.setAttribute('download', `subscriptions-export-${Date.now()}.${ext}`)
-      
       document.body.appendChild(link)
       link.click()
       link.remove()
       window.URL.revokeObjectURL(url)
-      
       setMessage({ type: 'success', text: 'Data exported successfully!' })
     } catch (err) {
       console.error('Export error:', err)
@@ -269,7 +261,7 @@ export default function SubscriptionDashboard() {
         <div className="mb-4 p-6 bg-yellow-100 border-2 border-yellow-400 rounded-lg">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-lg font-bold text-yellow-800 mb-2">🔒 Authentication Required</h3>
+              <h3 className="text-lg font-bold text-yellow-800 mb-2">Authentication Required</h3>
               <p className="text-yellow-700">You must be logged in as an admin to access subscription management.</p>
             </div>
             <button
@@ -292,25 +284,25 @@ export default function SubscriptionDashboard() {
           onClick={() => setActiveTab('overview')}
           className={`px-4 py-2 font-medium border-b-2 transition ${activeTab === 'overview' ? 'border-red-600 text-red-600' : 'border-transparent text-gray-600 hover:text-gray-900'}`}
         >
-          📊 Overview
+          Overview
         </button>
         <button
           onClick={() => setActiveTab('plans')}
           className={`px-4 py-2 font-medium border-b-2 transition ${activeTab === 'plans' ? 'border-red-600 text-red-600' : 'border-transparent text-gray-600 hover:text-gray-900'}`}
         >
-          💳 Plans
+          Plans
         </button>
         <button
           onClick={() => setActiveTab('subscriptions')}
           className={`px-4 py-2 font-medium border-b-2 transition ${activeTab === 'subscriptions' ? 'border-red-600 text-red-600' : 'border-transparent text-gray-600 hover:text-gray-900'}`}
         >
-          👨‍💼 Subscriptions
+          Subscriptions
         </button>
         <button
           onClick={() => setActiveTab('analytics')}
           className={`px-4 py-2 font-medium border-b-2 transition ${activeTab === 'analytics' ? 'border-red-600 text-red-600' : 'border-transparent text-gray-600 hover:text-gray-900'}`}
         >
-          📈 Analytics
+          Analytics
         </button>
       </div>
 
@@ -893,7 +885,7 @@ export default function SubscriptionDashboard() {
               onClick={() => setShowExportModal(true)}
               className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium"
             >
-              📥 Export Data
+              Export Data
             </button>
           </div>
           {loading ? (

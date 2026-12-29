@@ -122,7 +122,7 @@ export default function SuperAdminLogin() {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-700 focus:border-transparent"
+                  className="w-full px-3 py-2 pr-16 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-slate-700 focus:border-transparent"
                   disabled={loading}
                   required
                 />
@@ -132,7 +132,7 @@ export default function SuperAdminLogin() {
                   className="absolute right-0 inset-y-0 px-3 text-gray-500 hover:text-gray-700"
                   disabled={loading}
                 >
-                  {showPassword ? '🙈' : '👁'}
+                  {showPassword ? 'Hide' : 'Show'}
                 </button>
               </div>
             </div>

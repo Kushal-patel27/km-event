@@ -2,25 +2,6 @@ import React from 'react';
 import formatINR from '../../utils/currency';
 
 export default function TemplateCard({ template, onEdit, onDelete, onClone }) {
-  const getCategoryIcon = (category) => {
-    const icons = {
-      concert: '🎵',
-      conference: '👔',
-      wedding: '💍',
-      workshop: '🛠️',
-      seminar: '📚',
-      festival: '🎉',
-      sports: '⚽',
-      exhibition: '🖼️',
-      networking: '🤝',
-      meetup: '☕',
-      webinar: '💻',
-      party: '🎊',
-      fundraiser: '💰',
-      other: '📋'
-    };
-    return icons[category] || '📋';
-  };
 
   const formatDate = (date) => {
     if (!date) return 'Never';
@@ -43,15 +24,14 @@ export default function TemplateCard({ template, onEdit, onDelete, onClone }) {
           />
         ) : (
           <div className="flex items-center justify-center h-full">
-            <span className="text-6xl">{getCategoryIcon(template.category)}</span>
+            <span className="text-xl font-semibold capitalize text-white">{template.category || template.name}</span>
           </div>
         )}
-        
         {/* Badges */}
         <div className="absolute top-3 left-3 flex gap-2">
           {template.isPremium && (
             <span className="px-3 py-1 bg-yellow-400 text-yellow-900 text-xs font-semibold rounded-full shadow-md">
-              ⭐ Premium
+              Premium
             </span>
           )}
           {!template.isActive && (

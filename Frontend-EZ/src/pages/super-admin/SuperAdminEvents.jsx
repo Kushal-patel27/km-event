@@ -104,7 +104,6 @@ export default function SuperAdminEvents() {
     try {
       const res = await API.get(`/super-admin/events/${eventId}`)
       const data = res.data
-      
       // Initialize features if not present
       if (!data.features) {
         const initialFeatures = {}
@@ -113,7 +112,6 @@ export default function SuperAdminEvents() {
         })
         data.features = initialFeatures
       }
-      
       setSelectedEvent(data)
       setEditingMode(false)
     } catch (err) {
@@ -128,7 +126,6 @@ export default function SuperAdminEvents() {
       // Calculate total capacity and use first ticket type price as base price
       const totalCapacity = formData.ticketTypes.reduce((sum, t) => sum + Number(t.quantity), 0)
       const basePrice = formData.ticketTypes.length > 0 ? formData.ticketTypes[0].price : 0
-      
       const payload = {
         title: formData.title,
         description: formData.description,
@@ -205,9 +202,9 @@ export default function SuperAdminEvents() {
                     <div className="p-4">
                       <h3 className="font-bold text-gray-900 mb-2 line-clamp-2">{event.title}</h3>
                       <div className="space-y-2 mb-4 text-sm text-gray-600">
-                        <p>📅 {new Date(event.date).toLocaleDateString()}</p>
-                        <p>📍 {[event.location, event.locationDetails].filter(Boolean).join(' — ')}</p>
-                        <p>💵 {formatCurrency(event.price)}</p>
+                        <p>{new Date(event.date).toLocaleDateString()}</p>
+                        <p>{[event.location, event.locationDetails].filter(Boolean).join(' — ')}</p>
+                        <p>{formatCurrency(event.price)}</p>
                       </div>
                       <button
                         onClick={() => handleEventDetails(event._id)}

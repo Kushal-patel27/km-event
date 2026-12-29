@@ -56,7 +56,6 @@ export default function SubscriptionPlanManager() {
     e.preventDefault()
     try {
       setLoading(true)
-      
       // Prepare data - convert empty strings to null for optional numeric fields
       const dataToSend = {
         ...formData,
@@ -68,7 +67,6 @@ export default function SubscriptionPlanManager() {
       }
 
       delete dataToSend.eventsPerMonth
-      
       if (editingId) {
         await API.put(`/subscriptions/plans/${editingId}`, dataToSend)
         setSuccess('Plan updated successfully!')
@@ -384,11 +382,11 @@ export default function SubscriptionPlanManager() {
             {plan.description && <p className="text-sm text-gray-600 mb-4">{plan.description}</p>}
 
             <div className="space-y-2 text-sm mb-4 border-t pt-4">
-              {plan.eventLimit && <div>📊 Max Events: {plan.eventLimit}</div>}
-              {plan.ticketLimit && <div>🎫 Max Tickets: {plan.ticketLimit}</div>}
-              {plan.limits?.eventsPerMonth && <div>📅 Events/mo: {plan.limits.eventsPerMonth}</div>}
-              <div>💰 Min Payout: ₹{plan.minPayoutAmount}</div>
-              <div>📅 Payout: {plan.payoutFrequency}</div>
+              {plan.eventLimit && <div>Max Events: {plan.eventLimit}</div>}
+              {plan.ticketLimit && <div>Max Tickets: {plan.ticketLimit}</div>}
+              {plan.limits?.eventsPerMonth && <div>Events/mo: {plan.limits.eventsPerMonth}</div>}
+              <div>Min Payout: ₹{plan.minPayoutAmount}</div>
+              <div>Payout: {plan.payoutFrequency}</div>
             </div>
 
             <div className="flex gap-2">

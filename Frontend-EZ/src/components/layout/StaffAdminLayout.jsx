@@ -12,10 +12,10 @@ export default function StaffAdminLayout({ title = 'Staff Admin', children }){
   const [open, setOpen] = useState(false)
 
   const nav = [
-    { to: '/staff-admin/dashboard', label: 'Dashboard', icon: '📊' },
-    { to: '/staff-admin/team', label: 'Team Members', icon: '👥' },
-    { to: '/staff-admin/entries', label: 'Entry Logs', icon: '📋' },
-    { to: '/staff-admin/settings', label: 'Settings', icon: '⚙️' },
+    { to: '/staff-admin/dashboard', label: 'Dashboard' },
+    { to: '/staff-admin/team', label: 'Team Members' },
+    { to: '/staff-admin/entries', label: 'Entry Logs' },
+    { to: '/staff-admin/settings', label: 'Settings' },
   ]
 
   function handleLogout(){
@@ -114,7 +114,6 @@ export default function StaffAdminLayout({ title = 'Staff Admin', children }){
                         className={`px-2.5 sm:px-3 py-2 rounded-lg flex items-center gap-2 text-xs sm:text-sm font-medium ${location.pathname === item.to ? 'bg-red-600 text-white' : 'hover:bg-gray-100'}`}
                         onClick={() => setOpen(false)}
                       >
-                        <span>{item.icon}</span>
                         {item.label}
                       </Link>
                     ))}
@@ -132,7 +131,6 @@ export default function StaffAdminLayout({ title = 'Staff Admin', children }){
                   to={item.to}
                   className={`px-3 py-2 rounded-lg flex items-center gap-2 text-sm font-medium ${location.pathname === item.to ? 'bg-red-600 text-white' : 'hover:bg-gray-100'}`}
                 >
-                  <span>{item.icon}</span>
                   {item.label}
                 </Link>
               ))}

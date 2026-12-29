@@ -5,7 +5,6 @@ import API from '../../services/api'
 const PUSH_TEMPLATES = [
   {
     id: 'event-reminder',
-    icon: '⏰',
     category: 'Reminder',
     name: 'Event Reminder',
     title: 'Event starts soon',
@@ -14,7 +13,6 @@ const PUSH_TEMPLATES = [
   },
   {
     id: 'ticket-live',
-    icon: '🎟️',
     category: 'Sales',
     name: 'Tickets Live',
     title: 'Tickets are now live',
@@ -23,7 +21,6 @@ const PUSH_TEMPLATES = [
   },
   {
     id: 'venue-update',
-    icon: '📍',
     category: 'Update',
     name: 'Venue Update',
     title: 'Important venue update',
@@ -32,7 +29,6 @@ const PUSH_TEMPLATES = [
   },
   {
     id: 'schedule-change',
-    icon: '🗓️',
     category: 'Update',
     name: 'Schedule Change',
     title: 'Schedule updated',
@@ -41,7 +37,6 @@ const PUSH_TEMPLATES = [
   },
   {
     id: 'thank-you',
-    icon: '💌',
     category: 'Engagement',
     name: 'Post-Event Thank You',
     title: 'Thanks for joining us',
@@ -50,7 +45,6 @@ const PUSH_TEMPLATES = [
   },
   {
     id: 'flash-sale',
-    icon: '⚡',
     category: 'Sales',
     name: 'Flash Sale Alert',
     title: 'Flash Sale is live now',
@@ -59,7 +53,6 @@ const PUSH_TEMPLATES = [
   },
   {
     id: 'countdown-24h',
-    icon: '🔥',
     category: 'Reminder',
     name: '24h Countdown',
     title: 'Only 24 hours left',
@@ -68,7 +61,6 @@ const PUSH_TEMPLATES = [
   },
   {
     id: 'seat-upgrade',
-    icon: '✨',
     category: 'Offer',
     name: 'Seat Upgrade Offer',
     title: 'Upgrade your seat today',
@@ -77,7 +69,6 @@ const PUSH_TEMPLATES = [
   },
   {
     id: 'entry-open',
-    icon: '🚪',
     category: 'Update',
     name: 'Entry Gates Open',
     title: 'Entry gates are now open',
@@ -86,7 +77,6 @@ const PUSH_TEMPLATES = [
   },
   {
     id: 'new-drop',
-    icon: '🎉',
     category: 'Launch',
     name: 'New Event Drop',
     title: 'New event just dropped',
@@ -128,7 +118,7 @@ function mapApiErrorToMessage(err) {
 }
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
-function StatCard({ icon, label, value, sub, color = 'gray' }) {
+function StatCard({ label, value, sub, color = 'gray' }) {
   const ring = {
     green: 'border-emerald-200 bg-gradient-to-br from-emerald-50 to-white',
     blue:  'border-red-200 bg-gradient-to-br from-rose-50 to-white',
@@ -138,7 +128,6 @@ function StatCard({ icon, label, value, sub, color = 'gray' }) {
   return (
     <div className={`border rounded-2xl p-4 shadow-sm hover:shadow-md transition ${ring}`}>
       <div className="flex items-center gap-2 mb-1">
-        <span className="text-lg">{icon}</span>
         <span className="text-xs uppercase tracking-wide font-semibold text-gray-500">{label}</span>
       </div>
       <div className="text-2xl font-bold text-gray-900">{value ?? '—'}</div>
@@ -159,7 +148,6 @@ function PremiumDispatchToast({ toast, onClose }) {
     <div className="fixed top-6 right-6 z-[10000] w-[92vw] max-w-md animate-[fadeIn_.25s_ease-out]">
       <div className={`rounded-2xl border bg-gradient-to-br ${boxClass} text-white shadow-2xl px-4 py-4`}>
         <div className="flex items-start gap-3">
-          <div className="text-xl mt-0.5">{isError ? '⚠️' : '🔔'}</div>
           <div className="flex-1">
             <p className="font-semibold tracking-wide">{toast.title}</p>
             <p className="text-sm text-white/90 mt-1">{toast.message}</p>
@@ -182,10 +170,8 @@ function Alert({ type, children }) {
   const cls = type === 'error'
     ? 'bg-red-50 border-red-200 text-red-700'
     : 'bg-green-50 border-green-200 text-green-700'
-  const icon = type === 'error' ? '⚠️' : '✅'
   return (
     <div className={`flex items-start gap-3 border px-4 py-3 rounded-lg text-sm ${cls}`}>
-      <span className="mt-0.5 shrink-0">{icon}</span>
       <div>{children}</div>
     </div>
   )
@@ -281,7 +267,6 @@ function UserPicker({ selectedUser, onSelect }) {
 
       {selectedUser && (
         <div className="mt-2 inline-flex items-center gap-2 bg-blue-50 border border-blue-200 text-blue-700 text-xs px-3 py-1.5 rounded-lg">
-          <span>📱</span>
           <span className="font-semibold">{selectedUser.name}</span>
           <span className="text-blue-500">{selectedUser.email}</span>
           <button
@@ -525,7 +510,6 @@ function ComposeTab({ onSuccess, pushConfigured, onNotify }) {
               />
               <div className="flex items-start justify-between gap-2 pr-2">
                 <p className="font-semibold flex items-center gap-1.5">
-                  <span>{template.icon || '🔔'}</span>
                   <span>{template.name}</span>
                 </p>
                 <span className="text-[10px] px-2 py-0.5 rounded-full border border-gray-300 text-gray-600 bg-white/70">
@@ -627,8 +611,8 @@ function ComposeTab({ onSuccess, pushConfigured, onNotify }) {
         </label>
         <div className="flex gap-3">
           {[
-            { value: 'all',  icon: '📢', label: 'All Users' },
-            { value: 'user', icon: '👤', label: 'Specific User' },
+            { value: 'all', label: 'All Users' },
+            { value: 'user', label: 'Specific User' },
           ].map(opt => (
             <button
               key={opt.value}
@@ -640,7 +624,7 @@ function ComposeTab({ onSuccess, pushConfigured, onNotify }) {
                   : 'bg-white text-gray-700 border-gray-300 hover:bg-gray-50'
               }`}
             >
-              <span>{opt.icon}</span>{opt.label}
+              {opt.label}
             </button>
           ))}
         </div>
@@ -674,7 +658,7 @@ function ComposeTab({ onSuccess, pushConfigured, onNotify }) {
               </svg>
               Sending…
             </>
-          ) : '🔔 Send Push Notification'}
+          ) : 'Send Push Notification'}
         </button>
         {(title || message) && !loading && (
           <button
@@ -724,7 +708,7 @@ function HistoryRow({ item }) {
             ? 'bg-blue-50 border-blue-200 text-blue-700'
             : 'bg-purple-50 border-purple-200 text-purple-700'
         }`}>
-          {item.target === 'all' ? '📢 All users' : `👤 ${item.userId ? 'Specific user' : 'User'}`}
+          {item.target === 'all' ? 'All users' : `${item.userId ? 'Specific user' : 'User'}`}
         </span>
         <span className="text-green-600 font-semibold">✓ {item.sent} sent</span>
         {item.failed > 0 && <span className="text-red-500">✗ {item.failed} failed</span>}
@@ -791,8 +775,8 @@ export default function AdminSendNotification() {
   }
 
   const tabs = [
-    { id: 'compose', label: '📣 Compose', },
-    { id: 'devices', label: '📱 Registered Devices', },
+    { id: 'compose', label: 'Compose', },
+    { id: 'devices', label: 'Registered Devices', },
   ]
 
   return (
@@ -809,17 +793,17 @@ export default function AdminSendNotification() {
         {/* ── Stat cards ── */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <StatCard
-            icon="📱" label="Registered Devices" color="blue"
+            label="Registered Devices" color="blue"
             value={deviceCountLoading ? '…' : (deviceCount ?? 'N/A')}
             sub="Users with FCM token"
           />
           <StatCard
-            icon="📤" label="Sent this session" color="green"
+            label="Sent this session" color="green"
             value={history.reduce((a, h) => a + (h.sent || 0), 0)}
             sub="Across all dispatches"
           />
           <StatCard
-            icon="🔔" label="Dispatches this session"
+            label="Dispatches this session"
             value={history.length}
             sub="Notification batches sent"
           />
@@ -865,7 +849,6 @@ export default function AdminSendNotification() {
           <div className="bg-white border border-gray-200 rounded-xl shadow-sm">
             <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="text-lg">📋</span>
                 <h2 className="font-semibold text-gray-800">Recent Dispatches</h2>
               </div>
               <span className="text-xs text-gray-400">{history.length} this session</span>
@@ -879,7 +862,6 @@ export default function AdminSendNotification() {
         {/* ── Tips ── */}
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-5">
           <div className="flex items-start gap-3">
-            <span className="text-xl mt-0.5">💡</span>
             <div className="space-y-1.5 text-sm text-amber-900">
               <p className="font-semibold">Tips for push notifications</p>
               <ul className="list-disc list-inside space-y-1 text-amber-800">

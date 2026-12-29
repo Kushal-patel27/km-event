@@ -87,34 +87,27 @@ export default function OrganizerDashboard() {
   const handleExport = async (format, filters) => {
     try {
       setMessage({ type: '', text: '' })
-      
       // Build query params - export analytics for organizer
       const params = new URLSearchParams({ format })
-      
       if (filters.startDate) params.append('startDate', filters.startDate)
       if (filters.endDate) params.append('endDate', filters.endDate)
       if (filters.eventId) params.append('eventId', filters.eventId)
       if (filters.selectedFields?.length) params.append('selectedFields', filters.selectedFields.join(','))
-      
       // Call export API - use event-admin endpoint for organizer analytics
       const response = await API.get(`/event-admin/export/bookings?${params.toString()}`, {
         responseType: 'blob'
       })
-      
       // Create download link
       const url = window.URL.createObjectURL(new Blob([response.data]))
       const link = document.createElement('a')
       link.href = url
-      
       // Determine file extension
       const ext = format === 'csv' ? 'csv' : format === 'xlsx' ? 'xlsx' : 'pdf'
       link.setAttribute('download', `analytics-export-${Date.now()}.${ext}`)
-      
       document.body.appendChild(link)
       link.click()
       link.remove()
       window.URL.revokeObjectURL(url)
-      
       setMessage({ type: 'success', text: 'Data exported successfully!' })
     } catch (err) {
       console.error('Export error:', err)
@@ -190,26 +183,26 @@ export default function OrganizerDashboard() {
               onClick={() => setActiveTab('overview')}
               className={`px-4 py-2 font-medium border-b-2 transition ${activeTab === 'overview' ? 'border-red-600 text-red-600' : 'border-transparent text-gray-600 hover:text-gray-900'}`}
             >
-              📊 Overview
+              Overview
             </button>
             <button
               onClick={() => setActiveTab('revenue')}
               className={`px-4 py-2 font-medium border-b-2 transition ${activeTab === 'revenue' ? 'border-red-600 text-red-600' : 'border-transparent text-gray-600 hover:text-gray-900'}`}
             >
-              💰 Revenue
+              Revenue
             </button>
             <button
               onClick={() => setActiveTab('payouts')}
               className={`px-4 py-2 font-medium border-b-2 transition ${activeTab === 'payouts' ? 'border-red-600 text-red-600' : 'border-transparent text-gray-600 hover:text-gray-900'}`}
             >
-              🏦 Payouts
+              Payouts
             </button>
           </div>
           <button
             onClick={() => setShowExportModal(true)}
             className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium"
           >
-            📥 Export Analytics
+            Export Analytics
           </button>
         </div>
       )}
@@ -246,7 +239,7 @@ export default function OrganizerDashboard() {
             <div className="bg-blue-50 border border-blue-200 rounded-lg p-6">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-lg font-semibold text-blue-900">Ready to Request Payout! 🎉</h3>
+                  <h3 className="text-lg font-semibold text-blue-900">Ready to Request Payout!</h3>
                   <p className="text-blue-700 mt-1">You have {formatCurrency(pendingPayout.pendingAmount || 0)} ready to withdraw</p>
                   <p className="text-sm text-blue-600 mt-2">
                     Minimum payout required: {formatCurrency(pendingPayout.minPayoutAmount || 0)} ✓
@@ -265,7 +258,7 @@ export default function OrganizerDashboard() {
           {pendingPayout && pendingPayout.pendingAmount === 0 && (
             <div className="bg-gray-50 border border-gray-200 rounded-lg p-6 text-center">
               <div className="text-lg text-gray-900 font-semibold">No Pending Balance</div>
-              <p className="text-gray-600 mt-1">All your earnings have been paid out. Keep organizing great events! 🎊</p>
+              <p className="text-gray-600 mt-1">All your earnings have been paid out. Keep organizing great events!</p>
             </div>
           )}
 

@@ -57,12 +57,10 @@ function EventForm({ initial = {}, onSave, onCancel, busy = false, categories = 
     if (!f.image?.trim()) err.image = 'Image URL is required'
     if (!f.date) err.date = 'Date/time is required'
     else if (isNaN(new Date(f.date))) err.date = 'Invalid date/time'
-    
     // Require at least one ticket type
     if (!f.ticketTypes || f.ticketTypes.length === 0) {
       err.ticketTypes = 'At least one ticket type is required'
     }
-    
     return err
   }
 
@@ -179,7 +177,6 @@ function EventForm({ initial = {}, onSave, onCancel, busy = false, categories = 
         </div>
         <div className="text-xs text-gray-500">Add different ticket types (e.g., VIP, General, Student). At least one type is required.</div>
         {errors.ticketTypes && <div className="text-xs text-red-600">{errors.ticketTypes}</div>}
-        
         {form.ticketTypes.length > 0 && (
           <div className="space-y-2">
             {form.ticketTypes.map((ticket, idx) => (
@@ -349,11 +346,9 @@ export default function AdminEvents() {
     try {
       setBusy(true)
       setFormError('')
-      
       // Calculate total capacity and use first ticket type price as base price
       const totalCapacity = data.ticketTypes.reduce((sum, t) => sum + Number(t.quantity), 0)
       const basePrice = data.ticketTypes.length > 0 ? data.ticketTypes[0].price : 0
-      
       const payload = {
         title: data.title,
         description: data.description,
@@ -372,12 +367,10 @@ export default function AdminEvents() {
       }
       const res = await API.post('/admin/events', payload)
       const newEvent = res.data?.event || res.data
-      
       // Add the new event to the list in real-time
       setEvents((prev) => [newEvent, ...prev])
       setTotal((prev) => prev + 1)
       setCreating(false)
-      
       // Redirect to feature toggle page for the newly created event
       navigate(`/admin/events/${newEvent._id}/features`)
     } catch (err) {
@@ -393,11 +386,9 @@ export default function AdminEvents() {
     try {
       setBusy(true)
       setFormError('')
-      
       // Calculate total capacity and use first ticket type price as base price
       const totalCapacity = data.ticketTypes.reduce((sum, t) => sum + Number(t.quantity), 0)
       const basePrice = data.ticketTypes.length > 0 ? data.ticketTypes[0].price : 0
-      
       const payload = {
         title: data.title,
         description: data.description,
@@ -415,7 +406,6 @@ export default function AdminEvents() {
       }
       const res = await API.put(`/admin/events/${id}`, payload)
       const updated = res.data?.event || res.data
-      
       // Update the events list in real-time without full refetch
       setEvents((prev) => prev.map((e) => (e._id === updated._id ? { ...e, ...updated } : e)))
       setEditingEvent(null)
@@ -460,7 +450,6 @@ export default function AdminEvents() {
       // Calculate total capacity and use first ticket type price as base price
       const totalCapacity = formData.ticketTypes.reduce((sum, t) => sum + Number(t.quantity), 0)
       const basePrice = formData.ticketTypes.length > 0 ? formData.ticketTypes[0].price : 0
-      
       const payload = {
         title: formData.title,
         description: formData.description,
@@ -496,7 +485,6 @@ export default function AdminEvents() {
       setBusy(true)
       setFormError('')
       await API.delete(`/admin/events/${id}`)
-      
       // Remove the event from the list in real-time
       setEvents((prev) => prev.filter((e) => e._id !== id))
       setTotal((prev) => prev - 1)
@@ -511,31 +499,25 @@ export default function AdminEvents() {
   const handleExport = async (format, filters) => {
     try {
       setFormError('')
-      
       // Build query params
       const params = new URLSearchParams({ format })
-      
       if (filters.startDate) params.append('startDate', filters.startDate)
       if (filters.endDate) params.append('endDate', filters.endDate)
       if (filters.category) params.append('category', filters.category)
       if (filters.location) params.append('location', filters.location)
       if (filters.status) params.append('status', filters.status)
       if (filters.selectedFields?.length) params.append('selectedFields', filters.selectedFields.join(','))
-      
       // Call export API
       const response = await API.get(`/admin/export/events?${params.toString()}`, {
         responseType: 'blob'
       })
-      
       // Create download link
       const url = window.URL.createObjectURL(new Blob([response.data]))
       const link = document.createElement('a')
       link.href = url
-      
       // Determine file extension
       const ext = format === 'csv' ? 'csv' : format === 'xlsx' ? 'xlsx' : 'pdf'
       link.setAttribute('download', `events-export-${Date.now()}.${ext}`)
-      
       document.body.appendChild(link)
       link.click()
       link.remove()
@@ -635,7 +617,6 @@ export default function AdminEvents() {
               Clear
             </button>
           </div>
-          
           {/* Status Filter Buttons */}
           <div className="flex gap-2 flex-wrap">
             <button
@@ -736,7 +717,6 @@ export default function AdminEvents() {
                 const statusColor = isCompleted ? 'bg-gray-100 border-gray-300' : 'bg-white border-gray-200'
                 const statusBadge = isCompleted ? 'bg-gray-500 text-white' : 'bg-green-500 text-white'
                 const statusText = isCompleted ? 'Completed' : 'Scheduled'
-                
                 return (
                 <div key={event._id || event.id} className={`rounded-lg shadow-sm hover:shadow-lg transition overflow-hidden border ${statusColor}`}>
                   {event.image && (
@@ -767,9 +747,9 @@ export default function AdminEvents() {
                       <span className={`text-sm font-semibold whitespace-nowrap ${isCompleted ? 'text-gray-500' : 'text-gray-900'}`}>{formatINR(event.price || 0)}</span>
                     </div>
                     <div className={`text-sm space-y-1 ${isCompleted ? 'text-gray-500' : 'text-gray-600'}`}>
-                      <p>📅 {event.date ? new Date(event.date).toLocaleDateString() : '—'}</p>
-                      <p className="line-clamp-2">📍 {event.location || '—'}</p>
-                      <p>🎟️ {event.availableTickets}/{event.totalTickets || event.capacity || 0} tickets</p>
+                      <p>{event.date ? new Date(event.date).toLocaleDateString() : '—'}</p>
+                      <p className="line-clamp-2">{event.location || '—'}</p>
+                      <p>{event.availableTickets}/{event.totalTickets || event.capacity || 0} tickets</p>
                     </div>
                     <div className="flex gap-2">
                       <button

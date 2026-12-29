@@ -12,18 +12,15 @@ export default function ScannerAnalyticsDashboard() {
   const [selectedEvent, setSelectedEvent] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  
   // Analytics Data
   const [liveStats, setLiveStats] = useState(null);
   const [gateReport, setGateReport] = useState(null);
   const [staffReport, setStaffReport] = useState(null);
   const [duplicateAttempts, setDuplicateAttempts] = useState([]);
-  
   // Auto-refresh
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [refreshInterval, setRefreshInterval] = useState(30); // seconds
   const [lastUpdated, setLastUpdated] = useState(null);
-  
   useEffect(() => {
     fetchEvents();
   }, []);
@@ -69,23 +66,19 @@ export default function ScannerAnalyticsDashboard() {
       }
     }));
   };
-  
   useEffect(() => {
     if (selectedEvent) {
       fetchAllAnalytics();
     }
   }, [selectedEvent]);
-  
   useEffect(() => {
     if (autoRefresh && selectedEvent) {
       const interval = setInterval(() => {
         fetchAllAnalytics();
       }, refreshInterval * 1000);
-      
       return () => clearInterval(interval);
     }
   }, [autoRefresh, selectedEvent, refreshInterval]);
-  
   const fetchEvents = async () => {
     try {
       const res = await API.get('/events');
@@ -100,13 +93,10 @@ export default function ScannerAnalyticsDashboard() {
       setLoading(false);
     }
   };
-  
   const fetchAllAnalytics = async () => {
     if (!selectedEvent) return;
-    
     try {
       setError(null);
-      
       // Try to fetch from both high-performance scanner and normal scanner endpoints
       // Combine data for comprehensive analytics
       const results = await Promise.allSettled([
@@ -119,7 +109,6 @@ export default function ScannerAnalyticsDashboard() {
         API.get(`/scanner/analytics/${selectedEvent}`).catch(() => null),
         API.get(`/scanner/events/${selectedEvent}/stats`).catch(() => null)
       ]);
-      
       // Extract analytics data (try hp-scanner first, fall back to scanner)
       let analyticsData = null;
       if (results[0].status === 'fulfilled') {
@@ -145,7 +134,6 @@ export default function ScannerAnalyticsDashboard() {
           };
         }
       }
-      
       // Extract gate report
       let gateData = null;
       if (results[1].status === 'fulfilled') {
@@ -159,7 +147,6 @@ export default function ScannerAnalyticsDashboard() {
           };
         }
       }
-      
       // Extract staff report with enhanced data
       let staffData = null;
       if (results[2].status === 'fulfilled') {
@@ -208,7 +195,6 @@ export default function ScannerAnalyticsDashboard() {
           };
         }
       }
-      
       // Extract duplicate attempts
       let duplicatesData = [];
       if (results[3].status === 'fulfilled') {
@@ -231,7 +217,6 @@ export default function ScannerAnalyticsDashboard() {
               scannedAt: scan.scannedAt
             }))
         : [];
-      
       // If no analytics data found, create basic structure from available data
       if (!analyticsData) {
         // Build analytics from available data
@@ -239,7 +224,6 @@ export default function ScannerAnalyticsDashboard() {
         const duplicateCount = duplicatesData.length || 0;
         const activeGates = gateData?.gates?.length || Object.keys(gateData?.gateCounts || {}).length || 0;
         const activeStaff = staffData?.staffPerformance?.length || 0;
-        
         analyticsData = {
           liveStats: {
             totalEntries: totalEntries,
@@ -258,7 +242,6 @@ export default function ScannerAnalyticsDashboard() {
       if (analyticsData && (!Array.isArray(analyticsData.recentScans) || analyticsData.recentScans.length === 0)) {
         analyticsData.recentScans = recentScans;
       }
-      
       // Ensure liveStats has all required properties
       if (analyticsData && analyticsData.liveStats) {
         analyticsData.liveStats = {
@@ -282,17 +265,14 @@ export default function ScannerAnalyticsDashboard() {
           analyticsData.liveStats.activeStaff = staffData.staffPerformance.length;
         }
       }
-      
       setLiveStats(analyticsData);
       setGateReport(gateData);
       setStaffReport(staffData);
       setDuplicateAttempts(duplicatesData);
       setLastUpdated(new Date());
-      
     } catch (err) {
       const statusCode = err.response?.status;
       const errorMessage = err.response?.data?.message || err.message;
-      
       if (statusCode === 429) {
         setError('Rate limit exceeded. Refreshing too frequently. Try increasing the refresh interval.');
         console.warn('[Analytics] Rate limit (429) - reducing refresh frequency');
@@ -305,7 +285,6 @@ export default function ScannerAnalyticsDashboard() {
       }
     }
   };
-  
   const formatGateChartData = () => {
     // Handle different gate report formats
     if (gateReport?.gateStats) {
@@ -333,13 +312,10 @@ export default function ScannerAnalyticsDashboard() {
         avgTime: 0
       }));
     }
-    
     return [];
   };
-  
   const formatStaffChartData = () => {
     if (!staffReport?.staffPerformance) return [];
-    
     return staffReport.staffPerformance.map(staff => ({
       name: staff.staffName || 'Unknown',
       scans: staff.totalScans,
@@ -348,12 +324,9 @@ export default function ScannerAnalyticsDashboard() {
       avgTime: Math.round(staff.avgResponseTime)
     }));
   };
-  
   const formatTimelineData = () => {
     if (!liveStats?.recentScans) return [];
-    
     const hourlyData = {};
-    
     liveStats.recentScans.forEach(scan => {
       const timestamp = new Date(scan.scannedAt);
       if (Number.isNaN(timestamp.getTime())) return;
@@ -363,14 +336,11 @@ export default function ScannerAnalyticsDashboard() {
       }
       hourlyData[hour].count++;
     });
-    
     return Object.values(hourlyData).sort((a, b) => 
       parseInt(a.hour) - parseInt(b.hour)
     );
   };
-  
   const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899'];
-  
   if (loading) {
     return (
       <div className="min-h-screen bg-gray-50 dark:bg-gray-900 flex items-center justify-center">
@@ -381,16 +351,13 @@ export default function ScannerAnalyticsDashboard() {
       </div>
     );
   }
-  
   return (
     <SuperAdminLayout title="Scanner Analytics">
       <div className="space-y-6">
-        
         {/* Error Alert */}
         {error && (
           <div className="bg-red-50 dark:bg-red-900/30 border-l-4 border-red-500 p-4 rounded-lg">
             <div className="flex items-start">
-              <span className="text-red-600 dark:text-red-400 mr-3 text-xl">⚠️</span>
               <div className="flex-1">
                 <p className="text-red-800 dark:text-red-200 font-medium">Error Loading Analytics</p>
                 <p className="text-red-700 dark:text-red-300 text-sm mt-1">{error}</p>
@@ -404,17 +371,15 @@ export default function ScannerAnalyticsDashboard() {
             </div>
           </div>
         )}
-        
         {/* Header */}
         <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 mb-6">
           <div className="flex items-center justify-between flex-wrap gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">📊 Scanner Analytics</h1>
+              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Scanner Analytics</h1>
               <p className="text-gray-600 dark:text-gray-400 mt-1">
                 Real-time entry monitoring from both high-performance and standard scanners
               </p>
             </div>
-            
             <div className="flex items-center gap-4">
               {/* Event Selector */}
               <select
@@ -427,7 +392,6 @@ export default function ScannerAnalyticsDashboard() {
                   <option key={getEventId(event)} value={getEventId(event)}>{event.title || event.name || 'Untitled Event'}</option>
                 ))}
               </select>
-              
               {/* Auto Refresh Toggle */}
               <button
                 onClick={() => setAutoRefresh(!autoRefresh)}
@@ -437,19 +401,17 @@ export default function ScannerAnalyticsDashboard() {
                     : 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300'
                 }`}
               >
-                {autoRefresh ? '🔄 Auto-Refresh ON' : '⏸️ Auto-Refresh OFF'}
+                {autoRefresh ? 'Auto-Refresh ON' : 'Auto-Refresh OFF'}
               </button>
-              
               {/* Manual Refresh */}
               <button
                 onClick={fetchAllAnalytics}
                 className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all"
               >
-                🔄 Refresh Now
+                Refresh Now
               </button>
             </div>
           </div>
-          
           {lastUpdated && (
             <div className="flex items-center gap-4 mt-4">
               <p className="text-sm text-gray-500 dark:text-gray-400">
@@ -463,10 +425,8 @@ export default function ScannerAnalyticsDashboard() {
             </div>
           )}
         </div>
-        
         {!selectedEvent ? (
           <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-12 text-center">
-            <div className="text-6xl mb-4">📊</div>
             <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Select an Event</h2>
             <p className="text-gray-600 dark:text-gray-400">Choose an event to view real-time scanner analytics</p>
           </div>
@@ -477,43 +437,36 @@ export default function ScannerAnalyticsDashboard() {
           </div>
         ) : (
           <>
-            
             {/* Live Stats Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-              
               <div className="bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl shadow-xl p-6 text-white">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-blue-100 text-sm font-medium">Total Entries</p>
                     <p className="text-4xl font-bold mt-2">{liveStats.liveStats.totalEntries}</p>
                   </div>
-                  <div className="text-5xl opacity-50">🎫</div>
                 </div>
                 <div className="mt-4 text-sm text-blue-100">
                   {liveStats.liveStats.uniqueAttendees} unique attendees
                 </div>
               </div>
-              
               <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-2xl shadow-xl p-6 text-white">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-green-100 text-sm font-medium">Active Gates</p>
                     <p className="text-4xl font-bold mt-2">{liveStats.liveStats.activeGates}</p>
                   </div>
-                  <div className="text-5xl opacity-50">🚪</div>
                 </div>
                 <div className="mt-4 text-sm text-green-100">
                   {liveStats.liveStats.activeStaff} staff scanning
                 </div>
               </div>
-              
               <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl shadow-xl p-6 text-white">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-orange-100 text-sm font-medium">Duplicate Attempts</p>
                     <p className="text-4xl font-bold mt-2">{liveStats.liveStats.duplicateAttempts}</p>
                   </div>
-                  <div className="text-5xl opacity-50">⚠️</div>
                 </div>
                 <div className="mt-4 text-sm text-orange-100">
                   {liveStats.liveStats.totalEntries > 0 
@@ -521,25 +474,20 @@ export default function ScannerAnalyticsDashboard() {
                     : 0}% duplicate rate
                 </div>
               </div>
-              
               <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl shadow-xl p-6 text-white">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-purple-100 text-sm font-medium">Avg Response Time</p>
                     <p className="text-4xl font-bold mt-2">{Math.round(liveStats.liveStats.avgResponseTime)}ms</p>
                   </div>
-                  <div className="text-5xl opacity-50">⚡</div>
                 </div>
                 <div className="mt-4 text-sm text-purple-100">
                   {liveStats.liveStats.cacheHitRate}% cache hit rate
                 </div>
               </div>
-              
             </div>
-            
             {/* Charts Row 1 */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-              
               {/* Gate Traffic Chart */}
               <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6">
                 <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">Gate Traffic</h2>
@@ -562,7 +510,6 @@ export default function ScannerAnalyticsDashboard() {
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-              
               {/* Entry Timeline */}
               <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6">
                 <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">Entry Timeline</h2>
@@ -591,9 +538,7 @@ export default function ScannerAnalyticsDashboard() {
                   </LineChart>
                 </ResponsiveContainer>
               </div>
-              
             </div>
-            
             {/* Staff Performance Table */}
             <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6 mb-6">
               <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">Staff Performance</h2>
@@ -674,7 +619,6 @@ export default function ScannerAnalyticsDashboard() {
                 </table>
               </div>
             </div>
-            
             {/* Duplicate Attempts Log */}
             <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-xl p-6">
               <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-6">Recent Duplicate Attempts</h2>
@@ -685,7 +629,6 @@ export default function ScannerAnalyticsDashboard() {
                       key={index}
                       className="flex items-start gap-4 p-4 bg-yellow-50 dark:bg-yellow-900/20 border-2 border-yellow-200 dark:border-yellow-800 rounded-lg"
                     >
-                      <div className="text-3xl">⚠️</div>
                       <div className="flex-1">
                         <div className="flex items-start justify-between">
                           <div>
@@ -718,16 +661,13 @@ export default function ScannerAnalyticsDashboard() {
                   ))
                 ) : (
                   <div className="text-center py-8 text-gray-500 dark:text-gray-400">
-                    <div className="text-5xl mb-4">✅</div>
                     <p>No duplicate attempts detected</p>
                   </div>
                 )}
               </div>
             </div>
-            
           </>
         )}
-        
       </div>
     </SuperAdminLayout>
   );

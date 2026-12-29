@@ -12,7 +12,6 @@ export default function OrganizerLayout({ title = 'Event Admin', children }) {
   const navigate = useNavigate()
   const [stats, setStats] = useState(null)
   const [loading, setLoading] = useState(true)
-  
   // Determine if user is event admin
   const isEventAdmin = user?.role === 'event_admin'
   const headerLabel = 'Event Admin'
@@ -21,9 +20,9 @@ export default function OrganizerLayout({ title = 'Event Admin', children }) {
   const routePrefix = '/event-admin'
 
   const nav = [
-    { to: `${routePrefix}/dashboard`, label: '📊 Dashboard', exact: true },
-    { to: `${routePrefix}/revenue`, label: '📈 Revenue' },
-    { to: `${routePrefix}/payout`, label: '🏦 Payout' },
+    { to: `${routePrefix}/dashboard`, label: 'Dashboard', exact: true },
+    { to: `${routePrefix}/revenue`, label: 'Revenue' },
+    { to: `${routePrefix}/payout`, label: 'Payout' },
   ]
 
   useEffect(() => {

@@ -11,7 +11,6 @@ export default function SuperAdminLogs() {
   const [page, setPage] = useState(1)
   const [total, setTotal] = useState(0)
   const [limit] = useState(50)
-  
   // Filter states
   const [filterType, setFilterType] = useState('')
   const [filterEmail, setFilterEmail] = useState('')
@@ -36,19 +35,16 @@ export default function SuperAdminLogs() {
         page,
         limit,
       })
-      
       if (filterType) params.append('type', filterType)
       if (filterEmail) params.append('email', filterEmail)
       if (filterSearch) params.append('search', filterSearch)
       if (filterStartDate) params.append('startDate', filterStartDate)
       if (filterEndDate) params.append('endDate', filterEndDate)
-      
       const res = await API.get(`/super-admin/logs?${params}`)
       console.log('Logs response:', res.data) // Debug log
       const visibleLogs = (res.data.logs || []).filter((log) => !HIDDEN_LOG_TYPES.includes(log.type))
       setLogs(visibleLogs)
       setTotal(res.data.pagination.total)
-      
       if (res.data.filters?.availableTypes) {
         setAvailableTypes(res.data.filters.availableTypes.filter((type) => !HIDDEN_LOG_TYPES.includes(type)))
       }
@@ -102,43 +98,6 @@ export default function SuperAdminLogs() {
         return 'bg-slate-100 text-slate-800 border-l-4 border-slate-500'
       default:
         return 'bg-gray-100 text-gray-800 border-l-4 border-gray-500'
-    }
-  }
-
-  const getLogTypeIcon = (type) => {
-    if (type?.startsWith('payment_')) return '💳'
-    if (type?.startsWith('payout_')) return '💸'
-    if (type?.startsWith('commission_')) return '🧾'
-    if (type?.startsWith('coupon_')) return '🏷️'
-    if (type?.startsWith('subscription_')) return '📦'
-
-    switch(type) {
-      case 'login':
-        return '🔓'
-      case 'user_created':
-        return '👤'
-      case 'booking_created':
-        return '🎫'
-      case 'session_activity':
-        return '🔗'
-      case 'event_created':
-        return '📅'
-      case 'event_updated':
-      case 'event_status_changed':
-        return '🛠️'
-      case 'booking_updated':
-      case 'booking_status_changed':
-        return '🧷'
-      case 'security_event':
-        return '🛡️'
-      case 'duplicate_scan_attempt':
-        return '🚫'
-      case 'feature_toggle_updated':
-        return '🎚️'
-      case 'system_config_updated':
-        return '⚙️'
-      default:
-        return '📋'
     }
   }
 
@@ -340,7 +299,7 @@ export default function SuperAdminLogs() {
                         </td>
                         <td className="px-3 py-4">
                           <span className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold ${getLogTypeStyle(log.type)}`}>
-                            {getLogTypeIcon(log.type)} {formatLogType(log.type)}
+                            {formatLogType(log.type)}
                           </span>
                         </td>
                         <td className="px-6 py-4 text-sm font-medium text-gray-900">

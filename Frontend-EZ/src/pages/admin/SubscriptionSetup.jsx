@@ -58,7 +58,6 @@ export default function SubscriptionSetup() {
         API.post('/subscriptions/plans', plans.basic),
         API.post('/subscriptions/plans', plans.pro)
       ])
-      
       if (results.every(r => r.data?.success)) {
         setMessage({ type: 'success', text: 'All plans created successfully!' })
         setTimeout(() => setStep(2), 2000)
@@ -113,7 +112,6 @@ export default function SubscriptionSetup() {
               <div className="absolute top-0 right-0 bg-red-100 text-red-800 px-3 py-1 text-xs font-semibold rounded-bl">POPULAR</div>
               <h3 className="text-xl font-bold text-gray-900 mt-2">{plans.free.name}</h3>
               <p className="text-sm text-gray-600 mt-1">{plans.free.description}</p>
-              
               <div className="mt-4 space-y-3">
                 <div className="flex justify-between items-center">
                   <span className="text-gray-600">Commission:</span>
@@ -149,7 +147,6 @@ export default function SubscriptionSetup() {
               <div className="absolute top-0 right-0 bg-green-100 text-green-800 px-3 py-1 text-xs font-semibold rounded-bl">BEST VALUE</div>
               <h3 className="text-xl font-bold text-gray-900 mt-2">{plans.basic.name}</h3>
               <p className="text-sm text-gray-600 mt-1">{plans.basic.description}</p>
-              
               <div className="mt-4 space-y-3">
                 <div className="flex justify-between items-center">
                   <span className="text-gray-600">Commission:</span>
@@ -185,7 +182,6 @@ export default function SubscriptionSetup() {
               <div className="absolute top-0 right-0 bg-purple-100 text-purple-800 px-3 py-1 text-xs font-semibold rounded-bl">PREMIUM</div>
               <h3 className="text-xl font-bold text-gray-900 mt-2">{plans.pro.name}</h3>
               <p className="text-sm text-gray-600 mt-1">{plans.pro.description}</p>
-              
               <div className="mt-4 space-y-3">
                 <div className="flex justify-between items-center">
                   <span className="text-gray-600">Commission:</span>
@@ -245,7 +241,6 @@ export default function SubscriptionSetup() {
 
           <div className="bg-white border border-gray-200 rounded-lg p-8">
             <div className="text-center space-y-4">
-              <div className="text-6xl">👥</div>
               <h3 className="text-2xl font-bold text-gray-900">Ready to Assign Plans</h3>
               <p className="text-gray-600 max-w-md mx-auto">
                 Now you can assign the Free, Basic, and Pro plans to your organizers. Each organizer will see their subscription details and can start selling tickets.
@@ -281,13 +276,12 @@ export default function SubscriptionSetup() {
       {step === 3 && (
         <div className="space-y-6">
           <div className="bg-purple-50 border border-purple-200 rounded-lg p-6 mb-6">
-            <h2 className="text-lg font-semibold text-purple-900 mb-2">Step 3: System Ready to Launch! 🚀</h2>
+            <h2 className="text-lg font-semibold text-purple-900 mb-2">Step 3: System Ready to Launch!</h2>
             <p className="text-purple-700">Your subscription and commission system is now ready for use.</p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="bg-white border border-gray-200 rounded-lg p-6">
-              <div className="text-3xl mb-3">👨‍💼</div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">For Event Admins</h3>
               <p className="text-gray-600 text-sm mb-4">
                 Event admins can now view their subscription, track revenue, and request payouts from their dashboard.
@@ -301,7 +295,6 @@ export default function SubscriptionSetup() {
             </div>
 
             <div className="bg-white border border-gray-200 rounded-lg p-6">
-              <div className="text-3xl mb-3">📊</div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">For Admins</h3>
               <p className="text-gray-600 text-sm mb-4">
                 Manage all subscription plans, organizers, commissions, and view detailed analytics and reports.
@@ -315,7 +308,6 @@ export default function SubscriptionSetup() {
             </div>
 
             <div className="bg-white border border-gray-200 rounded-lg p-6">
-              <div className="text-3xl mb-3">📈</div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">Commission Tracking</h3>
               <p className="text-gray-600 text-sm mb-4">
                 Commissions are automatically calculated on every booking based on the organizer's subscription plan.
@@ -329,7 +321,6 @@ export default function SubscriptionSetup() {
             </div>
 
             <div className="bg-white border border-gray-200 rounded-lg p-6">
-              <div className="text-3xl mb-3">🏦</div>
               <h3 className="text-lg font-semibold text-gray-900 mb-2">Payout Management</h3>
               <p className="text-gray-600 text-sm mb-4">
                 Organizers can request payouts when they have pending commissions above the minimum amount.

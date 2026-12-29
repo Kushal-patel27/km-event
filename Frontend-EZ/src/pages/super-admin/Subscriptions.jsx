@@ -127,7 +127,6 @@ export default function Subscriptions() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
-    
     // Validate required fields
     if (!formData.name) {
       setMessage({ type: 'error', text: 'Please select a plan name' })
@@ -141,13 +140,11 @@ export default function Subscriptions() {
       setMessage({ type: 'error', text: 'Please enter a description' })
       return
     }
-    
     // Check if plan name already exists (only when creating new)
     if (!editingId && plans.some(p => p.name === formData.name)) {
       setMessage({ type: 'error', text: `A plan named "${formData.name}" already exists. Edit it or choose a different name.` })
       return
     }
-    
     try {
       let response
       if (editingId) {
@@ -163,7 +160,6 @@ export default function Subscriptions() {
         setPlans([...plans, newPlan])
         setMessage({ type: 'success', text: response.data.message || 'Plan created successfully!' })
       }
-      
       // Reset form and close modal
       setShowCreateForm(false)
       setEditingId(null)
@@ -197,7 +193,6 @@ export default function Subscriptions() {
         displayOrder: 1,
         mostPopular: false
       })
-      
       // Clear success message after delay
       setTimeout(() => setMessage(null), 3000)
     } catch (err) {
@@ -296,7 +291,7 @@ export default function Subscriptions() {
                       <div className="flex gap-2 flex-wrap justify-end">
                         {plan.mostPopular && (
                           <span className={`px-2 py-1 rounded-full text-xs font-semibold whitespace-nowrap bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300`}>
-                            ⭐ Popular
+                            Popular
                           </span>
                         )}
                         <span className={`px-2 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${
@@ -456,7 +451,6 @@ export default function Subscriptions() {
                     {/* Basic Information */}
                     <div className="border-b pb-6">
                       <h3 className="text-lg font-semibold mb-4 text-gray-900">Basic Information</h3>
-                      
                       <div className="grid grid-cols-2 gap-4 mb-4">
                         <div>
                           <label className="block text-sm font-medium text-gray-700 mb-2">Plan Name *</label>

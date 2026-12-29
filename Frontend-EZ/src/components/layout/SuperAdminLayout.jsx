@@ -12,17 +12,17 @@ export default function SuperAdminLayout({ title = 'Super Admin', subtitle = 'Sy
   const [open, setOpen] = useState(false)
 
   const nav = [
-    { to: '/super-admin', label: 'Overview', icon: '📊' },
-    { to: '/super-admin/users', label: 'Users & Roles', icon: '👥' },
-    { to: '/super-admin/staff', label: 'Staff (Scanner)', icon: '🎫' },
-    { to: '/super-admin/events', label: 'Events', icon: '📅' },
-    { to: '/super-admin/event-requests', label: 'Event Requests', icon: '✉️', matchPrefix: '/super-admin/event-requests' },
-    { to: '/super-admin/bookings', label: 'Bookings', icon: '🎫' },
-    { to: '/super-admin/scanner-analytics', label: 'QR Analytics', icon: '📊' },
-    { to: '/super-admin/subscriptions', label: 'Subscriptions', icon: '💳' },
-    { to: '/super-admin/config', label: 'System Config', icon: '⚙️' },
-    { to: '/super-admin/logs', label: 'Logs', icon: '🗒️' },
-    { to: '/super-admin/export', label: 'Export', icon: '📦' },
+    { to: '/super-admin', label: 'Overview' },
+    { to: '/super-admin/users', label: 'Users & Roles' },
+    { to: '/super-admin/staff', label: 'Staff (Scanner)' },
+    { to: '/super-admin/events', label: 'Events' },
+    { to: '/super-admin/event-requests', label: 'Event Requests', matchPrefix: '/super-admin/event-requests' },
+    { to: '/super-admin/bookings', label: 'Bookings' },
+    { to: '/super-admin/scanner-analytics', label: 'QR Analytics' },
+    { to: '/super-admin/subscriptions', label: 'Subscriptions' },
+    { to: '/super-admin/config', label: 'System Config' },
+    { to: '/super-admin/logs', label: 'Logs' },
+    { to: '/super-admin/export', label: 'Export' },
   ]
 
   async function handleLogout() {
@@ -129,7 +129,6 @@ export default function SuperAdminLayout({ title = 'Super Admin', subtitle = 'Sy
                             : 'hover:bg-slate-100 text-slate-700'
                         }`}
                       >
-                        <span>{item.icon}</span>
                         {item.label}
                       </Link>
                     ))}
@@ -151,7 +150,6 @@ export default function SuperAdminLayout({ title = 'Super Admin', subtitle = 'Sy
                       : 'hover:bg-slate-100 text-slate-700'
                   }`}
                 >
-                  <span>{item.icon}</span>
                   {item.label}
                 </Link>
               ))}

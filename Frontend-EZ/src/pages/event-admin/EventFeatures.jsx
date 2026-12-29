@@ -5,17 +5,6 @@ import API from '../../services/api'
 import { useAuth } from '../../context/AuthContext'
 import { useDarkMode } from '../../context/DarkModeContext'
 
-const featureIcons = {
-  ticketing: '🎫',
-  qrCheckIn: '📱',
-  scannerApp: '🔍',
-  analytics: '📊',
-  emailSms: '💬',
-  payments: '💳',
-  weatherAlerts: '🌦️',
-  subAdmins: '👥',
-  reports: '📈'
-}
 
 const featureDescriptions = {
   ticketing: 'Sell and manage event tickets',
@@ -128,14 +117,12 @@ export default function EventAdminDashboard() {
                       : 'bg-gradient-to-br from-green-50 to-white border-green-300 hover:border-green-400'
                   }`}
                 >
-                  <div className="text-4xl mb-3">{featureIcons[featureKey]}</div>
                   <h3 className={`text-lg font-bold mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
                     {enabledFeatures[featureKey]?.description || featureKey}
                   </h3>
                   <p className={`text-sm ${isDarkMode ? 'text-gray-400' : 'text-gray-600'}`}>
                     {featureDescriptions[featureKey]}
                   </p>
-                  
                   <div className="mt-4 pt-4 border-t border-gray-600">
                     <button className={`text-sm font-semibold py-2 px-4 rounded-lg transition ${
                       isDarkMode
@@ -177,7 +164,6 @@ export default function EventAdminDashboard() {
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
                     </svg>
                   </div>
-                  <div className="text-4xl mb-3">{featureIcons[featureKey]}</div>
                   <h3 className={`text-lg font-bold mb-2 ${isDarkMode ? 'text-white' : 'text-gray-900'}`}>
                     {allFeatures[featureKey]?.description || featureKey}
                   </h3>
@@ -190,14 +176,14 @@ export default function EventAdminDashboard() {
                         ? 'bg-red-600/20 text-red-400'
                         : 'bg-red-100 text-red-700'
                     }`}>
-                      🔒 Not Available
+                      Not Available
                     </div>
                     <div className={`text-xs p-2 rounded border ${
                       isDarkMode
                         ? 'bg-yellow-600/10 border-yellow-600/30 text-yellow-300'
                         : 'bg-yellow-50 border-yellow-200 text-yellow-800'
                     }`}>
-                      💡 Upgrade your plan to unlock this feature
+                      Upgrade your plan to unlock this feature
                     </div>
                   </div>
                 </motion.div>

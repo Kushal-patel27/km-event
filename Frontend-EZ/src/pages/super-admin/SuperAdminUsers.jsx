@@ -508,7 +508,6 @@ export default function SuperAdminUsers() {
               <div className="bg-white rounded-lg max-w-md w-full my-8">
               <div className="p-6">
                 <h3 className="text-2xl font-bold text-gray-900 mb-4">Create New User</h3>
-                
                 <div className="space-y-4 mb-6">
                   <div className="flex flex-col gap-1">
                     <label className="text-sm font-semibold text-gray-700">Name</label>
@@ -597,7 +596,6 @@ export default function SuperAdminUsers() {
                   <h3 className="text-2xl font-bold text-gray-900">Reset User Password</h3>
                   <p className="text-sm text-gray-600 mt-1">This forces sign-out on all devices for this user.</p>
                 </div>
-                <span className="text-amber-600 text-xl" aria-hidden>⚠️</span>
               </div>
 
               <div className="bg-amber-50 border border-amber-200 text-amber-800 text-sm rounded-md p-3">

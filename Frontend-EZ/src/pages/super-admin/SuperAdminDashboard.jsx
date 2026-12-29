@@ -45,7 +45,7 @@ export default function SuperAdminDashboard() {
     }
   }
 
-  const StatCard = ({ title, value, subtitle, icon, color = 'blue' }) => {
+  const StatCard = ({ title, value, subtitle, color = 'blue' }) => {
     const colorClasses = {
       blue: 'bg-blue-50 text-blue-700 border-blue-200',
       green: 'bg-green-50 text-green-700 border-green-200',
@@ -62,7 +62,6 @@ export default function SuperAdminDashboard() {
             <p className="text-3xl font-bold mt-2">{value}</p>
             {subtitle && <p className="text-xs opacity-75 mt-1">{subtitle}</p>}
           </div>
-          <div className="text-4xl">{icon}</div>
         </div>
       </div>
     )
@@ -114,26 +113,22 @@ export default function SuperAdminDashboard() {
                 title="Total Users"
                 value={analytics.summary.totalUsers}
                 subtitle={`${analytics.summary.activeUsers} active`}
-                icon="👥"
                 color="blue"
               />
               <StatCard
                 title="Active Users"
                 value={analytics.summary.activeUsers}
                 subtitle={`${analytics.summary.inactiveUsers} inactive`}
-                icon="✅"
                 color="green"
               />
               <StatCard
                 title="Total Events"
                 value={analytics.summary.totalEvents}
-                icon="📅"
                 color="purple"
               />
               <StatCard
                 title="Total Bookings"
                 value={analytics.summary.totalBookings}
-                icon="🎫"
                 color="orange"
               />
               <Link to="/super-admin/staff" className="block">
@@ -141,7 +136,6 @@ export default function SuperAdminDashboard() {
                   title="Scanner Staff"
                   value={analytics.summary.staffCount || 0}
                   subtitle="Click to manage"
-                  icon="🎫📱"
                   color="blue"
                 />
               </Link>
@@ -156,7 +150,6 @@ export default function SuperAdminDashboard() {
                       {formatCurrency(analytics.summary.totalRevenue)}
                   </p>
                 </div>
-                <div className="text-5xl">💰</div>
               </div>
             </div>
 
@@ -227,49 +220,42 @@ export default function SuperAdminDashboard() {
                   {
                     title: 'User Management',
                     description: 'Create, edit, delete, and manage all users & roles',
-                    icon: '👥',
                     to: '/super-admin/users',
                     color: 'bg-blue-50 border-blue-200',
                   },
                   {
                     title: 'Event Management',
                     description: 'Create, update, delete any event',
-                    icon: '📅',
                     to: '/super-admin/events',
                     color: 'bg-purple-50 border-purple-200',
                   },
                   {
                     title: 'Booking Management',
                     description: 'View and manage all bookings & payments',
-                    icon: '🎫',
                     to: '/super-admin/bookings',
                     color: 'bg-orange-50 border-orange-200',
                   },
                   {
                     title: 'Subscription Plans',
                     description: 'Manage pricing tiers, features, and limits',
-                    icon: '💳',
                     to: '/super-admin/subscriptions',
                     color: 'bg-green-50 border-green-200',
                   },
                   {
                     title: 'System Configuration',
                     description: 'Configure QR rules, ticket limits, security',
-                    icon: '⚙️',
                     to: '/super-admin/config',
                     color: 'bg-cyan-50 border-cyan-200',
                   },
                   {
                     title: 'System Logs',
                     description: 'View platform activity and audit logs',
-                    icon: '📋',
                     to: '/super-admin/logs',
                     color: 'bg-red-50 border-red-200',
                   },
                   {
                     title: 'Data Export',
                     description: 'Export users, events, bookings data',
-                    icon: '📥',
                     to: '/super-admin/export',
                     color: 'bg-indigo-50 border-indigo-200',
                   },
@@ -279,7 +265,6 @@ export default function SuperAdminDashboard() {
                     to={section.to}
                     className={`${section.color} border rounded-lg p-6 hover:shadow-lg transition duration-200`}
                   >
-                    <div className="text-3xl mb-3">{section.icon}</div>
                     <h3 className="font-bold text-gray-900 mb-2">{section.title}</h3>
                     <p className="text-sm text-gray-600">{section.description}</p>
                   </Link>

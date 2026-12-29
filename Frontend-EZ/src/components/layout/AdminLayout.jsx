@@ -16,38 +16,37 @@ export default function AdminLayout({ title = 'Admin', children }){
     {
       title: 'Main',
       items: [
-        { to: '/admin', label: 'Dashboard', icon: '📊', roles: ['super_admin','event_admin','staff_admin','admin'] },
-        { to: '/admin/team', label: 'Team Management', icon: '👥', roles: ['super_admin','admin'] },
-        { to: '/admin/events', label: 'Events', icon: '📅', roles: ['super_admin','event_admin','admin'] },
-        { to: '/admin/templates', label: 'Event Templates', icon: '📋', roles: ['super_admin','admin'] },
-        { to: '/admin/bookings', label: 'Bookings', icon: '🎫', roles: ['super_admin','event_admin','staff_admin','admin'] },
-        { to: '/admin/booking-search', label: 'Booking Search', icon: '🔍', roles: ['super_admin','event_admin','staff_admin','admin'] },
-        { to: '/admin/contacts', label: 'Contacts', icon: '📬', roles: ['super_admin','admin'] },
-        { to: '/admin/email-preferences', label: 'Email Preferences', icon: '📧', roles: ['super_admin','admin'] },
-        { to: '/admin/send-notification', label: 'Push Notifications', icon: '🔔', roles: ['super_admin','admin'] },
+        { to: '/admin', label: 'Dashboard', roles: ['super_admin','event_admin','staff_admin','admin'] },
+        { to: '/admin/team', label: 'Team Management', roles: ['super_admin','admin'] },
+        { to: '/admin/events', label: 'Events', roles: ['super_admin','event_admin','admin'] },
+        { to: '/admin/templates', label: 'Event Templates', roles: ['super_admin','admin'] },
+        { to: '/admin/bookings', label: 'Bookings', roles: ['super_admin','event_admin','staff_admin','admin'] },
+        { to: '/admin/booking-search', label: 'Booking Search', roles: ['super_admin','event_admin','staff_admin','admin'] },
+        { to: '/admin/contacts', label: 'Contacts', roles: ['super_admin','admin'] },
+        { to: '/admin/email-preferences', label: 'Email Preferences', roles: ['super_admin','admin'] },
+        { to: '/admin/send-notification', label: 'Push Notifications', roles: ['super_admin','admin'] },
       ]
     },
     {
       title: 'Site Management',
       items: [
-        { to: '/admin/organizers-content', label: 'Organizers Page', icon: '📝', roles: ['super_admin','admin'] },
-        { to: '/admin/faq', label: 'FAQ', icon: '❓', roles: ['super_admin','admin'] },
-        { to: '/admin/help', label: 'Help Center', icon: '📚', roles: ['super_admin','admin'] },
+        { to: '/admin/organizers-content', label: 'Organizers Page', roles: ['super_admin','admin'] },
+        { to: '/admin/faq', label: 'FAQ', roles: ['super_admin','admin'] },
+        { to: '/admin/help', label: 'Help Center', roles: ['super_admin','admin'] },
       ]
     },
     {
       title: 'Revenue Management',
       items: [
-        { to: '/admin/subscriptions', label: 'Subscription Hub', icon: '🎯', roles: ['super_admin','admin'] },
-        { to: '/admin/subscription-plans', label: 'Subscription Plans', icon: '💳', roles: ['super_admin','admin'] },
-        { to: '/admin/organizer-subscriptions', label: 'Organizer Subscriptions', icon: '👨‍💼', roles: ['super_admin','admin'] },
-        { to: '/admin/commission-analytics', label: 'Commission Analytics', icon: '📈', roles: ['super_admin','admin'] },
-        { to: '/admin/event-admin-payouts', label: 'Event Admin Payouts', icon: '🏦', roles: ['super_admin','admin'] },
-        { to: '/admin/coupons', label: 'Discount Coupons', icon: '🎟️', roles: ['super_admin','admin'] },
+        { to: '/admin/subscriptions', label: 'Subscription Hub', roles: ['super_admin','admin'] },
+        { to: '/admin/subscription-plans', label: 'Subscription Plans', roles: ['super_admin','admin'] },
+        { to: '/admin/organizer-subscriptions', label: 'Organizer Subscriptions', roles: ['super_admin','admin'] },
+        { to: '/admin/commission-analytics', label: 'Commission Analytics', roles: ['super_admin','admin'] },
+        { to: '/admin/event-admin-payouts', label: 'Event Admin Payouts', roles: ['super_admin','admin'] },
+        { to: '/admin/coupons', label: 'Discount Coupons', roles: ['super_admin','admin'] },
       ]
     }
   ]
-  
   const filteredNavSections = navSections.map(section => ({
     ...section,
     items: section.items.filter(item => !item.roles || item.roles.includes(role))
@@ -155,7 +154,6 @@ export default function AdminLayout({ title = 'Admin', children }){
                               className={`px-2.5 sm:px-3 py-2 rounded-lg flex items-center gap-2 text-xs sm:text-sm font-medium ${location.pathname === item.to ? 'bg-red-600 text-white' : 'hover:bg-gray-100'}`}
                               onClick={() => setOpen(false)}
                             >
-                              <span>{item.icon}</span>
                               {item.label}
                             </Link>
                           ))}
@@ -182,7 +180,6 @@ export default function AdminLayout({ title = 'Admin', children }){
                         to={item.to}
                         className={`px-3 py-2 rounded-lg flex items-center gap-2 text-sm font-medium ${location.pathname === item.to ? 'bg-red-600 text-white' : 'hover:bg-gray-100'}`}
                       >
-                        <span>{item.icon}</span>
                         {item.label}
                       </Link>
                     ))}

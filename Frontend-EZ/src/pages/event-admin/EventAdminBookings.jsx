@@ -47,31 +47,25 @@ export default function EventAdminBookings(){
   const handleExport = async (format, filters) => {
     try {
       setError('')
-      
       // Build query params - export bookings for selected event
       const params = new URLSearchParams({ format })
-      
       if (selectedEvent) params.append('eventId', selectedEvent._id)
       if (filters.startDate) params.append('startDate', filters.startDate)
       if (filters.endDate) params.append('endDate', filters.endDate)
       if (filters.status) params.append('status', filters.status)
       if (filters.paymentStatus) params.append('paymentStatus', filters.paymentStatus)
       if (filters.selectedFields?.length) params.append('selectedFields', filters.selectedFields.join(','))
-      
       // Call export API - use event-admin specific endpoint
       const response = await API.get(`/event-admin/export/bookings?${params.toString()}`, {
         responseType: 'blob'
       })
-      
       // Create download link
       const url = window.URL.createObjectURL(new Blob([response.data]))
       const link = document.createElement('a')
       link.href = url
-      
       // Determine file extension
       const ext = format === 'csv' ? 'csv' : format === 'xlsx' ? 'xlsx' : 'pdf'
       link.setAttribute('download', `bookings-export-${Date.now()}.${ext}`)
-      
       document.body.appendChild(link)
       link.click()
       link.remove()
@@ -179,7 +173,7 @@ export default function EventAdminBookings(){
                   onClick={() => setShowExportModal(true)}
                   className="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium"
                 >
-                  📥 Export Bookings
+                  Export Bookings
                 </button>
               )}
             </div>
@@ -216,7 +210,7 @@ export default function EventAdminBookings(){
                             <div className="font-semibold">{formatINR(booking.totalAmount || 0)}</div>
                             {booking.coupon && booking.coupon.code && (
                               <div className="text-xs text-amber-600 font-medium">
-                                🎫 {booking.coupon.code}
+                                {booking.coupon.code}
                               </div>
                             )}
                           </div>
@@ -232,7 +226,7 @@ export default function EventAdminBookings(){
                           </span>
                         </td>
                         <td className="px-4 py-3">
-                          {booking.lastScannedAt ? '✅ Yes' : '❌ No'}
+                          {booking.lastScannedAt ? 'Yes' : 'No'}
                         </td>
                         <td className="px-4 py-3">
                           <button
